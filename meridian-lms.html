@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian LMS — Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══ MERIDIAN DESIGN TOKENS ═══ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#faf8f3;--parchment:#f2ede2;--warm-white:#fffef9;
+  --ink:#1a1208;--ink-soft:#3d3420;--ink-muted:#7a6e5a;--ink-faint:#b8ad98;
+  --gold:#c8933a;--gold-light:#e8c87a;--gold-pale:#f5e9cc;
+  --rust:#a84a2a;--forest:#2d5016;--slate:#3a4a5c;
+  --border:rgba(26,18,8,0.12);--border-soft:rgba(26,18,8,0.07);
+  --ff-display:'Playfair Display',Georgia,serif;
+  --ff-body:'Lora',Georgia,serif;
+  --ff-ui:'DM Sans',system-ui,sans-serif;
+  --transition:0.22s ease;--radius:4px;--radius-lg:8px;
+  --shadow-sm:0 2px 12px rgba(26,18,8,.07);
+  --shadow-md:0 8px 32px rgba(26,18,8,.10);
+  --shadow-lg:0 16px 56px rgba(26,18,8,.14);
+  --sidebar-w:260px;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--ff-ui);background:var(--cream);color:var(--ink);font-size:15px;line-height:1.6;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;background:none;font:inherit}
+input,textarea,select{font:inherit}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--parchment)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px}
+
+/* ═══ DARK MODE ═══ */
+body.dark{
+  --cream:#0f0e0c;--parchment:#1a1814;--warm-white:#161410;
+  --ink:#f0ead8;--ink-soft:#c8bfa8;--ink-muted:#8a7f6a;--ink-faint:#3a3428;
+  --border:rgba(240,234,216,0.10);--border-soft:rgba(240,234,216,0.06);
+  --shadow-sm:0 2px 12px rgba(0,0,0,.35);--shadow-md:0 8px 32px rgba(0,0,0,.45);--shadow-lg:0 16px 56px rgba(0,0,0,.55);
+}
+
+/* ═══ LAYOUT SHELL ═══ */
+#app{display:flex;min-height:100vh}
+#sidebar{
+  width:var(--sidebar-w);background:var(--warm-white);border-right:1px solid var(--border);
+  position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;
+  display:flex;flex-direction:column;transition:transform var(--transition);
+}
+#main-content{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* ═══ TOPBAR ═══ */
+#topbar{
+  background:var(--warm-white);border-bottom:1px solid var(--border);
+  padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.topbar-title{font-family:var(--ff-display);font-size:20px;font-weight:700;color:var(--ink)}
+.topbar-title span{color:var(--gold)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-btn{
+  padding:7px 16px;border-radius:var(--radius);font-size:13px;font-weight:500;
+  border:1px solid var(--border);color:var(--ink-muted);cursor:pointer;
+  transition:all var(--transition);background:none;
+}
+.topbar-btn:hover{background:var(--parchment);color:var(--ink)}
+.topbar-btn.primary{background:var(--gold);color:white;border-color:var(--gold);font-weight:600}
+.topbar-btn.primary:hover{background:var(--rust);border-color:var(--rust)}
+.avatar-sm{
+  width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#c8933a,#e8c87a);
+  color:white;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;
+}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar-logo{
+  padding:20px 22px 16px;border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.sidebar-logo .logo-text{font-family:var(--ff-display);font-size:22px;font-weight:700;color:var(--ink);cursor:pointer}
+.sidebar-logo .logo-text span{color:var(--gold)}
+.sidebar-logo .logo-sub{font-size:11px;color:var(--ink-faint);letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+
+.sidebar-user{
+  padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0;
+}
+.sidebar-user-info .user-name{font-size:14px;font-weight:600;color:var(--ink)}
+.sidebar-user-info .user-role{
+  font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 8px;border-radius:12px;display:inline-block;margin-top:3px;
+}
+.role-reader{background:#d0dbe8;color:#1a2a3c}
+.role-writer{background:var(--gold-pale);color:var(--rust)}
+.role-admin{background:#fde8e8;color:#7a1a1a}
+
+.sidebar-nav{flex:1;padding:12px 12px;overflow-y:auto}
+.nav-section-label{
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-faint);padding:10px 10px 6px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:var(--radius);
+  font-size:14px;font-weight:500;color:var(--ink-muted);cursor:pointer;
+  transition:all var(--transition);margin-bottom:2px;
+}
+.nav-item:hover{background:var(--parchment);color:var(--ink)}
+.nav-item.active{background:var(--gold-pale);color:var(--rust);font-weight:600}
+.nav-item .ni{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{
+  margin-left:auto;background:var(--gold);color:white;
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;
+}
+
+.sidebar-bottom{padding:14px 22px;border-top:1px solid var(--border);flex-shrink:0}
+.dark-toggle-row{display:flex;align-items:center;justify-content:space-between}
+.dark-toggle-row span{font-size:13px;color:var(--ink-muted)}
+.toggle-switch{
+  width:40px;height:22px;background:var(--border);border-radius:11px;
+  position:relative;cursor:pointer;transition:background var(--transition);border:none;
+}
+.toggle-switch.on{background:var(--gold)}
+.toggle-switch::after{
+  content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;
+  border-radius:50%;background:white;transition:left var(--transition);
+}
+.toggle-switch.on::after{left:21px}
+
+/* ═══ PAGE AREA ═══ */
+#page-area{flex:1;padding:32px 36px;max-width:1200px;width:100%}
+
+/* ═══ CARDS & PANELS ═══ */
+.card{
+  background:var(--warm-white);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:24px;margin-bottom:24px;
+}
+.card-title{font-family:var(--ff-display);font-size:18px;font-weight:600;margin-bottom:16px;color:var(--ink)}
+.card-title span{color:var(--gold)}
+
+/* ═══ STAT CARDS ═══ */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{
+  background:var(--warm-white);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:20px 22px;position:relative;overflow:hidden;
+}
+.stat-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--gold)}
+.stat-card.blue::before{background:#4a7ab0}
+.stat-card.green::before{background:#4a9a5a}
+.stat-card.red::before{background:var(--rust)}
+.stat-num{font-family:var(--ff-display);font-size:32px;font-weight:700;color:var(--ink);line-height:1;margin-bottom:4px}
+.stat-label{font-size:12px;color:var(--ink-muted);font-weight:500}
+.stat-delta{font-size:11px;color:#4a9a5a;margin-top:4px;font-weight:500}
+.stat-delta.down{color:var(--rust)}
+
+/* ═══ TABLE ═══ */
+.data-table{width:100%;border-collapse:collapse;font-size:14px}
+.data-table th{
+  text-align:left;padding:10px 14px;font-size:11px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);
+  border-bottom:2px solid var(--border);background:var(--parchment);
+}
+.data-table td{padding:13px 14px;border-bottom:1px solid var(--border-soft);vertical-align:middle}
+.data-table tr:hover td{background:var(--cream)}
+.data-table tr:last-child td{border-bottom:none}
+
+/* ═══ STATUS BADGES ═══ */
+.badge{
+  display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;
+  border-radius:20px;letter-spacing:.04em;
+}
+.badge-published{background:#d0e8c5;color:#1a4008}
+.badge-draft{background:var(--parchment);color:var(--ink-muted)}
+.badge-review{background:#fde8cc;color:#7a3a08}
+.badge-rejected{background:#fde8e8;color:#7a1a1a}
+.badge-active{background:#d0e8c5;color:#1a4008}
+.badge-pending{background:#fde8cc;color:#7a3a08}
+.badge-suspended{background:#fde8e8;color:#7a1a1a}
+
+/* ═══ BUTTONS ═══ */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;
+  padding:9px 18px;border-radius:var(--radius);cursor:pointer;transition:all var(--transition);border:none;
+}
+.btn-gold{background:var(--gold);color:white}
+.btn-gold:hover{background:var(--rust)}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--ink-muted)}
+.btn-outline:hover{border-color:var(--ink-muted);color:var(--ink);background:var(--parchment)}
+.btn-danger{background:#fde8e8;color:#7a1a1a;border:1px solid #f5c0c0}
+.btn-danger:hover{background:#f5c0c0}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-icon{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius);border:1px solid var(--border);background:none;color:var(--ink-muted);cursor:pointer;transition:all var(--transition);font-size:14px}
+.btn-icon:hover{background:var(--parchment);color:var(--ink)}
+
+/* ═══ EDITOR ═══ */
+.editor-toolbar{
+  display:flex;align-items:center;gap:4px;padding:10px 14px;
+  border-bottom:1px solid var(--border);flex-wrap:wrap;
+}
+.editor-toolbar .tb-btn{
+  padding:5px 9px;border-radius:var(--radius);border:1px solid transparent;
+  font-size:13px;color:var(--ink-muted);cursor:pointer;transition:all var(--transition);background:none;
+}
+.editor-toolbar .tb-btn:hover,.editor-toolbar .tb-btn.active{
+  background:var(--parchment);border-color:var(--border);color:var(--ink);
+}
+.editor-toolbar .tb-sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+#article-editor{
+  width:100%;min-height:420px;border:none;outline:none;resize:none;
+  font-family:var(--ff-body);font-size:17px;line-height:1.8;color:var(--ink);
+  padding:24px;background:transparent;
+}
+.editor-meta-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;letter-spacing:.04em;text-transform:uppercase}
+.form-input{
+  width:100%;border:1px solid var(--border);border-radius:var(--radius);
+  padding:10px 12px;font-size:14px;color:var(--ink);background:var(--cream);
+  outline:none;transition:border-color var(--transition);
+}
+.form-input:focus{border-color:var(--gold)}
+.form-input::placeholder{color:var(--ink-faint)}
+textarea.form-input{resize:vertical;min-height:80px;font-family:var(--ff-body)}
+select.form-input{cursor:pointer}
+
+/* ═══ READING LIST / BOOKMARKS ═══ */
+.article-row{
+  display:flex;align-items:flex-start;gap:16px;padding:16px 0;
+  border-bottom:1px solid var(--border-soft);cursor:pointer;
+  transition:padding-left var(--transition);
+}
+.article-row:hover{padding-left:6px}
+.article-row:last-child{border-bottom:none}
+.article-thumb{
+  width:72px;height:72px;border-radius:var(--radius);flex-shrink:0;
+  background:linear-gradient(135deg,var(--gold-pale),var(--gold-light));
+  display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;
+}
+.article-thumb img{width:100%;height:100%;object-fit:cover}
+.article-info{flex:1}
+.article-cat{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);margin-bottom:4px}
+.article-title{font-family:var(--ff-display);font-size:16px;font-weight:600;line-height:1.3;margin-bottom:5px;transition:color var(--transition)}
+.article-row:hover .article-title{color:var(--gold)}
+.article-meta{font-size:12px;color:var(--ink-faint);display:flex;gap:12px;flex-wrap:wrap}
+.article-actions{display:flex;gap:6px;flex-shrink:0;opacity:0;transition:opacity var(--transition)}
+.article-row:hover .article-actions{opacity:1}
+
+/* ═══ PROGRESS RINGS ═══ */
+.progress-bar-h{height:6px;background:var(--parchment);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;background:var(--gold);border-radius:3px;transition:width .4s ease}
+
+/* ═══ COMMENT THREAD ═══ */
+.comment-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border-soft)}
+.comment-item:last-child{border-bottom:none}
+.comment-body{flex:1}
+.comment-author-name{font-size:13px;font-weight:600;color:var(--ink)}
+.comment-date{font-size:11px;color:var(--ink-faint);margin-left:8px}
+.comment-text{font-size:14px;color:var(--ink-soft);line-height:1.6;margin-top:4px}
+.comment-actions-row{display:flex;gap:14px;margin-top:6px;font-size:12px;color:var(--ink-faint)}
+.comment-actions-row span{cursor:pointer;transition:color var(--transition)}
+.comment-actions-row span:hover{color:var(--gold)}
+
+/* ═══ ANALYTICS CHART (CSS bars) ═══ */
+.chart-bars{display:flex;align-items:flex-end;gap:8px;height:120px;padding:0 4px}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chart-bar{width:100%;background:var(--gold-pale);border-radius:3px 3px 0 0;transition:height .5s ease;position:relative;cursor:pointer}
+.chart-bar:hover{background:var(--gold)}
+.chart-bar-tip{
+  position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);
+  background:var(--ink);color:white;font-size:10px;padding:3px 7px;border-radius:3px;
+  white-space:nowrap;opacity:0;transition:opacity var(--transition);pointer-events:none;
+}
+.chart-bar:hover .chart-bar-tip{opacity:1}
+.chart-label{font-size:10px;color:var(--ink-faint);text-align:center}
+
+/* ═══ MODAL ═══ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(26,18,8,.7);z-index:500;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;backdrop-filter:blur(4px);
+}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal-box{
+  background:var(--warm-white);border-radius:var(--radius-lg);padding:36px;
+  max-width:520px;width:90%;transform:translateY(16px);transition:transform .25s;position:relative;
+}
+.modal-overlay.show .modal-box{transform:translateY(0)}
+.modal-x{position:absolute;top:14px;right:16px;font-size:20px;color:var(--ink-muted);cursor:pointer;padding:4px}
+.modal-x:hover{color:var(--ink)}
+.modal-h{font-family:var(--ff-display);font-size:22px;font-weight:700;margin-bottom:6px}
+.modal-sub{font-size:13px;color:var(--ink-muted);margin-bottom:22px;line-height:1.5}
+
+/* ═══ TOAST ═══ */
+#toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:var(--ink);color:white;font-size:14px;font-family:var(--ff-ui);
+  padding:12px 22px;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);
+  z-index:999;transition:transform .35s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ═══ AUTH SCREEN ═══ */
+#auth-screen{
+  position:fixed;inset:0;background:var(--cream);z-index:900;
+  display:flex;align-items:center;justify-content:center;
+}
+.auth-card{
+  background:var(--warm-white);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:48px 44px;max-width:480px;width:90%;box-shadow:var(--shadow-lg);
+}
+.auth-logo{font-family:var(--ff-display);font-size:32px;font-weight:700;color:var(--ink);text-align:center;margin-bottom:4px}
+.auth-logo span{color:var(--gold)}
+.auth-tagline{font-size:13px;color:var(--ink-muted);text-align:center;margin-bottom:32px}
+.role-tabs{display:flex;background:var(--parchment);border-radius:var(--radius);padding:4px;margin-bottom:24px;gap:4px}
+.role-tab{
+  flex:1;text-align:center;padding:9px;border-radius:calc(var(--radius) - 1px);
+  font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer;transition:all var(--transition);
+}
+.role-tab.active{background:white;color:var(--ink);box-shadow:0 1px 6px rgba(26,18,8,.1)}
+.auth-form{display:flex;flex-direction:column;gap:12px}
+.auth-input{
+  width:100%;border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px 14px;font-size:14px;color:var(--ink);background:var(--cream);
+  outline:none;transition:border-color var(--transition);font-family:var(--ff-ui);
+}
+.auth-input:focus{border-color:var(--gold)}
+.auth-input::placeholder{color:var(--ink-faint)}
+.auth-btn{
+  background:var(--gold);color:white;font-weight:600;font-size:14px;
+  padding:13px;border-radius:var(--radius);border:none;cursor:pointer;
+  transition:background var(--transition);text-align:center;font-family:var(--ff-ui);
+}
+.auth-btn:hover{background:var(--rust)}
+.auth-switch{font-size:13px;color:var(--ink-muted);text-align:center;margin-top:8px}
+.auth-switch a{color:var(--gold);cursor:pointer;font-weight:500}
+.auth-perks{margin-bottom:20px}
+.auth-perk{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink-muted);padding:5px 0}
+.auth-perk::before{content:'✓';color:var(--gold);font-weight:700;flex-shrink:0}
+.auth-divider{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--ink-faint);margin:4px 0}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ═══ EMPTY STATE ═══ */
+.empty-state{text-align:center;padding:56px 24px;color:var(--ink-muted)}
+.empty-icon{font-size:48px;margin-bottom:14px}
+.empty-title{font-family:var(--ff-display);font-size:18px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.empty-sub{font-size:14px;line-height:1.6;margin-bottom:20px}
+
+/* ═══ PAGE HEADER ═══ */
+.page-header{margin-bottom:28px}
+.page-header h1{font-family:var(--ff-display);font-size:26px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.page-header h1 span{color:var(--gold)}
+.page-header p{font-size:14px;color:var(--ink-muted)}
+
+/* ═══ GRID HELPERS ═══ */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.flex-gap{display:flex;align-items:center;gap:10px}
+
+/* ═══ NOTIFICATION DOT ═══ */
+.notif-dot{width:8px;height:8px;background:var(--rust);border-radius:50%;flex-shrink:0}
+
+/* ═══ SEARCH BAR ═══ */
+.search-bar{
+  display:flex;align-items:center;gap:8px;background:var(--parchment);
+  border:1px solid var(--border);border-radius:24px;padding:8px 16px;
+  transition:border-color var(--transition);max-width:360px;
+}
+.search-bar:focus-within{border-color:var(--gold)}
+.search-bar input{border:none;background:none;outline:none;font-size:13px;color:var(--ink);flex:1}
+.search-bar input::placeholder{color:var(--ink-faint)}
+
+/* ═══ TABS ═══ */
+.tab-bar{display:flex;border-bottom:2px solid var(--border);margin-bottom:24px;gap:0}
+.tab-btn{
+  padding:10px 18px;font-size:14px;font-weight:500;color:var(--ink-muted);
+  cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;
+  transition:all var(--transition);
+}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);font-weight:600}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:900px){
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0)}
+  #main-content{margin-left:0}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  #page-area{padding:20px 16px}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .editor-meta-row{grid-template-columns:1fr}
+}
+
+/* ═══ DARK MODE OVERRIDES ═══ */
+body.dark #sidebar{background:var(--warm-white);border-color:var(--border)}
+body.dark #topbar{background:var(--warm-white);border-color:var(--border)}
+body.dark .card{background:var(--warm-white);border-color:var(--border)}
+body.dark .stat-card{background:var(--warm-white);border-color:var(--border)}
+body.dark .data-table th{background:var(--parchment)}
+body.dark .data-table tr:hover td{background:var(--parchment)}
+body.dark .auth-card{background:var(--warm-white);border-color:var(--border)}
+body.dark .role-tab.active{background:var(--parchment)}
+body.dark .auth-input,.body.dark .form-input{background:var(--parchment);border-color:var(--border)}
+body.dark .form-input{background:var(--parchment);border-color:var(--border)}
+body.dark .search-bar{background:var(--parchment)}
+body.dark .modal-box{background:var(--warm-white)}
+body.dark #auth-screen{background:var(--cream)}
+body.dark .chart-bar{background:rgba(200,147,58,.2)}
+body.dark .progress-bar-h{background:var(--parchment)}
+</style>
+</head>
+<body>
+
+<!-- ═══ AUTH SCREEN ═══ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">Meri<span>dian</span></div>
+    <div class="auth-tagline">A journal of ideas — sign in to continue</div>
+
+    <div class="role-tabs">
+      <div class="role-tab active" onclick="setAuthRole('reader')" id="tab-reader">📖 Reader</div>
+      <div class="role-tab" onclick="setAuthRole('writer')" id="tab-writer">✍️ Writer</div>
+      <div class="role-tab" onclick="setAuthRole('admin')" id="tab-admin">⚙️ Admin</div>
+    </div>
+
+    <!-- Reader -->
+    <div id="auth-reader">
+      <div class="auth-perks">
+        <div class="auth-perk">Unlimited access to all articles</div>
+        <div class="auth-perk">Bookmark articles & track reading history</div>
+        <div class="auth-perk">Comment and join the conversation</div>
+        <div class="auth-perk">Weekly digest delivered to your inbox</div>
+      </div>
+      <div class="auth-form" id="reader-login">
+        <input class="auth-input" type="email" placeholder="your@email.com">
+        <input class="auth-input" type="password" placeholder="Password">
+        <div class="auth-btn" onclick="doLogin('reader')">Log In as Reader →</div>
+        <div class="auth-divider">or</div>
+        <div class="auth-switch">No account? <a onclick="toggleAuthForm('reader')">Create one free</a></div>
+      </div>
+      <div class="auth-form" id="reader-signup" style="display:none">
+        <input class="auth-input" type="text" placeholder="Your name">
+        <input class="auth-input" type="email" placeholder="your@email.com">
+        <input class="auth-input" type="password" placeholder="Create a password">
+        <div class="auth-btn" onclick="doLogin('reader')">Create Reader Account →</div>
+        <div class="auth-switch">Already a member? <a onclick="toggleAuthForm('reader',true)">Log in</a></div>
+      </div>
+    </div>
+
+    <!-- Writer -->
+    <div id="auth-writer" style="display:none">
+      <div class="auth-perks">
+        <div class="auth-perk">Publish essays and long-form articles</div>
+        <div class="auth-perk">Full analytics dashboard for your content</div>
+        <div class="auth-perk">Manage author profile & reader engagement</div>
+        <div class="auth-perk">Collaborate directly with Meridian editors</div>
+      </div>
+      <div class="auth-form" id="writer-login">
+        <input class="auth-input" type="email" placeholder="your@email.com">
+        <input class="auth-input" type="password" placeholder="Password">
+        <div class="auth-btn" onclick="doLogin('writer')">Log In as Writer →</div>
+        <div class="auth-divider">or</div>
+        <div class="auth-switch">New writer? <a onclick="toggleAuthForm('writer')">Apply for access</a></div>
+      </div>
+      <div class="auth-form" id="writer-signup" style="display:none">
+        <input class="auth-input" type="text" placeholder="Full name">
+        <input class="auth-input" type="email" placeholder="your@email.com">
+        <input class="auth-input" type="password" placeholder="Create a password">
+        <textarea class="auth-input" placeholder="Brief writing background…" style="min-height:70px;resize:none"></textarea>
+        <div class="auth-btn" onclick="doLogin('writer')">Submit Writer Application →</div>
+        <div class="auth-switch">Already approved? <a onclick="toggleAuthForm('writer',true)">Log in</a></div>
+      </div>
+    </div>
+
+    <!-- Admin -->
+    <div id="auth-admin" style="display:none">
+      <div class="auth-perks">
+        <div class="auth-perk">Manage all users, writers, and articles</div>
+        <div class="auth-perk">Review and approve/reject submissions</div>
+        <div class="auth-perk">Full platform analytics and reports</div>
+        <div class="auth-perk">Content moderation and comment management</div>
+      </div>
+      <div class="auth-form">
+        <input class="auth-input" type="email" placeholder="admin@meridian.com">
+        <input class="auth-input" type="password" placeholder="Admin password">
+        <div class="auth-btn" onclick="doLogin('admin')">Access Admin Panel →</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MAIN APP ═══ -->
+<div id="app" style="display:none">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-logo" onclick="goHome()">
+      <div class="logo-text">Meri<span>dian</span></div>
+      <div class="logo-sub" id="sidebar-role-label">Platform</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar-sm" id="sidebar-avatar">U</div>
+      <div class="sidebar-user-info">
+        <div class="user-name" id="sidebar-name">User</div>
+        <div class="user-role" id="sidebar-badge">Reader</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-bottom">
+      <div class="dark-toggle-row">
+        <span>🌙 Dark mode</span>
+        <button class="toggle-switch" id="darkToggle" onclick="toggleDark()"></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div id="main-content">
+    <div id="topbar">
+      <div class="topbar-left">
+        <button class="btn-icon" id="menuToggle" onclick="toggleSidebar()" style="display:none">☰</button>
+        <div class="topbar-title" id="topbar-title">Meri<span>dian</span></div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-bar" style="display:none" id="topbar-search">
+          <span style="color:var(--ink-faint)">🔍</span>
+          <input type="text" placeholder="Search…">
+        </div>
+        <div id="topbar-actions"></div>
+        <div class="avatar-sm" id="topbar-avatar" onclick="showLogoutModal()">U</div>
+      </div>
+    </div>
+    <div id="page-area"></div>
+  </div>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+<!-- Logout confirm -->
+<div class="modal-overlay" id="logoutModal">
+  <div class="modal-box" style="max-width:360px;text-align:center">
+    <div style="font-size:36px;margin-bottom:12px">👋</div>
+    <div class="modal-h">Log out?</div>
+    <div class="modal-sub">You'll be taken back to the login screen.</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <div class="btn btn-outline" onclick="closeModal('logoutModal')">Stay here</div>
+      <div class="btn btn-gold" onclick="doLogout()">Log Out</div>
+    </div>
+  </div>
+</div>
+
+<!-- Comment modal -->
+<div class="modal-overlay" id="commentModal">
+  <div class="modal-box">
+    <div class="modal-x" onclick="closeModal('commentModal')">✕</div>
+    <div class="modal-h">Leave a Comment</div>
+    <div class="modal-sub">Share your thoughts on this article.</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <textarea class="form-input" id="commentInput" placeholder="Write your comment…" style="min-height:120px"></textarea>
+      <div class="btn btn-gold" onclick="submitComment()">Post Comment →</div>
+    </div>
+  </div>
+</div>
+
+<!-- Article preview modal -->
+<div class="modal-overlay" id="articleModal">
+  <div class="modal-box" style="max-width:680px;max-height:85vh;overflow-y:auto">
+    <div class="modal-x" onclick="closeModal('articleModal')">✕</div>
+    <div id="article-modal-content"></div>
+  </div>
+</div>
+
+<!-- Writer publish confirm -->
+<div class="modal-overlay" id="publishModal">
+  <div class="modal-box" style="max-width:400px;text-align:center">
+    <div style="font-size:36px;margin-bottom:12px">📤</div>
+    <div class="modal-h">Submit for Review?</div>
+    <div class="modal-sub">Your article will be sent to the editors. They'll review it within 2–3 days.</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <div class="btn btn-outline" onclick="closeModal('publishModal')">Keep Editing</div>
+      <div class="btn btn-gold" onclick="confirmPublish()">Submit Now →</div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let APP = {
+  role: null,
+  user: null,
+  currentPage: null,
+  dark: false,
+  articles: [
+    {id:1,title:'The Philosophy of Boredom',cat:'Philosophy',author:'Elena Laurent',authorId:'EL',date:'Apr 22, 2026',reads:3420,likes:892,comments:47,status:'published',mins:10,excerpt:'In an era of relentless stimulation, the case for doing nothing has never been more urgent.',thumb:'🧠'},
+    {id:2,title:'The Internet We Lost: Reclaiming the Open Web',cat:'Technology',author:'Marcus Kwame',authorId:'MK',date:'Apr 24, 2026',reads:2910,likes:741,comments:94,status:'published',mins:18,excerpt:'Once, the internet was a vast, ungoverned space. Today, invisible systems decide what you see.',thumb:'💻'},
+    {id:3,title:'Inside the Race to Reverse Aging',cat:'Science',author:'Sophia Reeves',authorId:'SR',date:'Apr 23, 2026',reads:1840,likes:543,comments:31,status:'published',mins:11,excerpt:'Billions are being poured into research that promises to extend human lifespan by decades.',thumb:'🔬'},
+    {id:4,title:'Theatre\'s Quiet Revolution',cat:'Arts',author:'Olivia Durant',authorId:'OD',date:'Apr 21, 2026',reads:1210,likes:328,comments:22,status:'published',mins:8,excerpt:'Performance artists are rejecting the gallery for public space.',thumb:'🎭'},
+    {id:5,title:'The Economics of Longevity',cat:'Economics',author:'Elena Laurent',authorId:'EL',date:'Apr 20, 2026',reads:980,likes:276,comments:18,status:'review',mins:13,excerpt:'Who will benefit from a longer lifespan, and at what cost?',thumb:'📊'},
+    {id:6,title:'Rewilding the City',cat:'Environment',author:'James Park',authorId:'JP',date:'Apr 19, 2026',reads:760,likes:201,comments:12,status:'draft',mins:9,excerpt:'How urban nature is changing mental health across the globe.',thumb:'🌿'},
+  ],
+  bookmarks: [1,3],
+  readHistory: [
+    {id:1,progress:100,lastRead:'Today'},
+    {id:2,progress:65,lastRead:'Yesterday'},
+    {id:3,progress:30,lastRead:'Apr 22'},
+  ],
+  comments: [
+    {id:1,articleId:1,author:'Ravi L.',initials:'RL',text:'Absolutely loved this piece. The argument about deliberate rest is something I\'ve been thinking about for months.',date:'2h ago',likes:14},
+    {id:2,articleId:2,author:'Priya M.',initials:'PM',text:'The open web discussion is so relevant. We need more pieces like this.', date:'5h ago',likes:8},
+    {id:3,articleId:1,author:'Ahmed K.',initials:'AK',text:'Well-written but I disagree with the conclusion. Boredom has always driven innovation.',date:'1d ago',likes:5},
+  ],
+  users: [
+    {id:1,name:'Elena Laurent',email:'elena@meridian.com',role:'writer',status:'active',articles:87,joined:'Jan 2024'},
+    {id:2,name:'Marcus Kwame',email:'marcus@meridian.com',role:'writer',status:'active',articles:64,joined:'Mar 2024'},
+    {id:3,name:'Sophia Reeves',email:'sophia@meridian.com',role:'writer',status:'active',articles:52,joined:'Jun 2024'},
+    {id:4,name:'James Park',email:'james@meridian.com',role:'writer',status:'pending',articles:0,joined:'Apr 2026'},
+    {id:5,name:'Ravi Lal',email:'ravi@example.com',role:'reader',status:'active',articles:0,joined:'Feb 2025'},
+    {id:6,name:'Priya Mehra',email:'priya@example.com',role:'reader',status:'active',articles:0,joined:'Mar 2025'},
+    {id:7,name:'Sara Khan',email:'sara@example.com',role:'reader',status:'suspended',articles:0,joined:'Jan 2025'},
+  ],
+  writerDraft: {title:'',category:'Philosophy',excerpt:'',body:''},
+  notifications: [
+    {text:'Your article was approved by editors',time:'2h ago',unread:true},
+    {text:'New comment on "Philosophy of Boredom"',time:'5h ago',unread:true},
+    {text:'Sophia Reeves liked your article',time:'1d ago',unread:false},
+  ]
+};
+
+// ═══════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════
+let currentAuthRole = 'reader';
+
+function setAuthRole(role) {
+  currentAuthRole = role;
+  ['reader','writer','admin'].forEach(r => {
+    document.getElementById('auth-' + r).style.display = r===role?'block':'none';
+    document.getElementById('tab-' + r).classList.toggle('active', r===role);
+  });
+}
+
+function toggleAuthForm(role, toLogin) {
+  const loginForm = document.getElementById(role + '-login');
+  const signupForm = document.getElementById(role + '-signup');
+  if(toLogin) { loginForm.style.display='flex'; signupForm.style.display='none'; }
+  else { loginForm.style.display='none'; signupForm.style.display='flex'; }
+}
+
+function doLogin(role) {
+  APP.role = role;
+  const names = {reader:'Alex Reader', writer:'Elena Laurent', admin:'Admin'};
+  const initials = {reader:'AR', writer:'EL', admin:'AD'};
+  APP.user = {name: names[role], initials: initials[role]};
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  setupApp();
+  toast('👋 Welcome, ' + APP.user.name + '!');
+}
+
+function doLogout() {
+  closeModal('logoutModal');
+  APP.role = null; APP.user = null;
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  setAuthRole('reader');
+}
+
+function showLogoutModal() { openModal('logoutModal'); }
+
+// ═══════════════════════════════════════
+//  APP SETUP
+// ═══════════════════════════════════════
+function setupApp() {
+  // avatars
+  const av = APP.user.initials;
+  document.getElementById('sidebar-avatar').textContent = av;
+  document.getElementById('topbar-avatar').textContent = av;
+  document.getElementById('sidebar-name').textContent = APP.user.name;
+
+  // role badge
+  const badge = document.getElementById('sidebar-badge');
+  const roleLabel = document.getElementById('sidebar-role-label');
+  const roleMap = {reader:['role-reader','Reader Dashboard'], writer:['role-writer','Writer Studio'], admin:['role-admin','Admin Panel']};
+  badge.textContent = APP.role.charAt(0).toUpperCase() + APP.role.slice(1);
+  badge.className = 'user-role ' + roleMap[APP.role][0];
+  roleLabel.textContent = roleMap[APP.role][1];
+
+  // topbar search visibility
+  document.getElementById('topbar-search').style.display = APP.role!=='admin' ? 'flex':'none';
+
+  // build nav
+  buildNav();
+
+  // build topbar actions
+  buildTopbarActions();
+
+  // load first page
+  if(APP.role==='reader') navigateTo('home');
+  else if(APP.role==='writer') navigateTo('w-dashboard');
+  else navigateTo('a-overview');
+
+  // dark mode
+  if(localStorage.getItem('meridian-dark')==='true') {
+    APP.dark = true;
+    document.body.classList.add('dark');
+    document.getElementById('darkToggle').classList.add('on');
+  }
+
+  // mobile
+  if(window.innerWidth<=900) {
+    document.getElementById('menuToggle').style.display='flex';
+  }
+}
+
+function buildNav() {
+  const nav = document.getElementById('sidebar-nav');
+  const navs = {
+    reader: [
+      {section:'Discover'},
+      {id:'home',icon:'🏠',label:'Home Feed'},
+      {id:'explore',icon:'🗂',label:'Explore Topics'},
+      {id:'search-page',icon:'🔍',label:'Search Articles'},
+      {section:'My Library'},
+      {id:'bookmarks',icon:'🔖',label:'Bookmarks',badge: APP.bookmarks.length},
+      {id:'history',icon:'⏱',label:'Reading History'},
+      {id:'comments-page',icon:'💬',label:'My Comments'},
+      {section:'Account'},
+      {id:'r-profile',icon:'👤',label:'Profile'},
+      {id:'r-settings',icon:'⚙️',label:'Settings'},
+    ],
+    writer: [
+      {section:'Studio'},
+      {id:'w-dashboard',icon:'📊',label:'Dashboard'},
+      {id:'w-editor',icon:'✍️',label:'Write New Article'},
+      {id:'w-articles',icon:'📄',label:'My Articles'},
+      {section:'Engagement'},
+      {id:'w-comments',icon:'💬',label:'Comments',badge: APP.comments.length},
+      {id:'w-analytics',icon:'📈',label:'Analytics'},
+      {section:'Account'},
+      {id:'w-profile',icon:'👤',label:'Author Profile'},
+      {id:'w-settings',icon:'⚙️',label:'Settings'},
+    ],
+    admin: [
+      {section:'Platform'},
+      {id:'a-overview',icon:'📊',label:'Overview'},
+      {id:'a-articles',icon:'📰',label:'All Articles'},
+      {id:'a-users',icon:'👥',label:'Users & Writers'},
+      {section:'Moderation'},
+      {id:'a-review',icon:'🔍',label:'Review Queue',badge: APP.articles.filter(a=>a.status==='review').length},
+      {id:'a-comments',icon:'💬',label:'Comments'},
+      {section:'Settings'},
+      {id:'a-settings',icon:'⚙️',label:'Platform Settings'},
+    ]
+  };
+  const items = navs[APP.role];
+  nav.innerHTML = items.map(item => {
+    if(item.section) return `<div class="nav-section-label">${item.section}</div>`;
+    return `<div class="nav-item" id="nav-${item.id}" onclick="navigateTo('${item.id}')">
+      <span class="ni">${item.icon}</span>
+      <span>${item.label}</span>
+      ${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function buildTopbarActions() {
+  const el = document.getElementById('topbar-actions');
+  if(APP.role==='writer') {
+    el.innerHTML = `<button class="topbar-btn primary" onclick="navigateTo('w-editor')">+ New Article</button>`;
+  } else if(APP.role==='admin') {
+    el.innerHTML = `<button class="topbar-btn" onclick="showNotifs()">🔔 <span style="background:var(--rust);color:white;font-size:10px;padding:1px 5px;border-radius:8px;margin-left:2px">2</span></button>`;
+  } else {
+    el.innerHTML = `<button class="topbar-btn" onclick="showNotifs()">🔔</button>`;
+  }
+}
+
+function navigateTo(pageId) {
+  APP.currentPage = pageId;
+  // highlight nav
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navEl = document.getElementById('nav-'+pageId);
+  if(navEl) navEl.classList.add('active');
+
+  // update topbar title
+  const titles = {
+    'home':'Home Feed','explore':'Explore Topics','search-page':'Search',
+    'bookmarks':'Bookmarks','history':'Reading History','comments-page':'My Comments',
+    'r-profile':'My Profile','r-settings':'Settings',
+    'w-dashboard':'Dashboard','w-editor':'Write Article','w-articles':'My Articles',
+    'w-comments':'Comments','w-analytics':'Analytics','w-profile':'Author Profile','w-settings':'Settings',
+    'a-overview':'Overview','a-articles':'All Articles','a-users':'Users & Writers',
+    'a-review':'Review Queue','a-comments':'Comments','a-settings':'Settings',
+  };
+  document.getElementById('topbar-title').innerHTML = (titles[pageId]||'Meridian');
+
+  // close mobile sidebar
+  document.getElementById('sidebar').classList.remove('open');
+
+  // render page
+  const area = document.getElementById('page-area');
+  const pages = {
+    // READER
+    'home': renderHomeFeed,
+    'explore': renderExplore,
+    'search-page': renderSearch,
+    'bookmarks': renderBookmarks,
+    'history': renderHistory,
+    'comments-page': renderMyComments,
+    'r-profile': renderReaderProfile,
+    'r-settings': renderSettings,
+    // WRITER
+    'w-dashboard': renderWriterDash,
+    'w-editor': renderEditor,
+    'w-articles': renderWriterArticles,
+    'w-comments': renderWriterComments,
+    'w-analytics': renderWriterAnalytics,
+    'w-profile': renderWriterProfile,
+    'w-settings': renderSettings,
+    // ADMIN
+    'a-overview': renderAdminOverview,
+    'a-articles': renderAdminArticles,
+    'a-users': renderAdminUsers,
+    'a-review': renderAdminReview,
+    'a-comments': renderAdminComments,
+    'a-settings': renderAdminSettings,
+  };
+  if(pages[pageId]) area.innerHTML = pages[pageId]();
+  else area.innerHTML = `<div class="empty-state"><div class="empty-icon">🚧</div><div class="empty-title">Coming Soon</div></div>`;
+
+  // scroll top
+  area.scrollTop = 0;
+  window.scrollTo(0,0);
+}
+
+function goHome() {
+  if(APP.role==='reader') navigateTo('home');
+  else if(APP.role==='writer') navigateTo('w-dashboard');
+  else navigateTo('a-overview');
+}
+
+// ═══════════════════════════════════════
+//  READER PAGES
+// ═══════════════════════════════════════
+function renderHomeFeed() {
+  const articles = APP.articles.filter(a=>a.status==='published');
+  return `
+  <div class="page-header">
+    <h1>Good morning, <span>${APP.user.name.split(' ')[0]}</span> ☕</h1>
+    <p>Here's what's worth reading today — ${articles.length} articles across ${[...new Set(articles.map(a=>a.cat))].length} topics.</p>
+  </div>
+
+  <div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="stat-card">
+      <div class="stat-num">${APP.readHistory.length}</div>
+      <div class="stat-label">Articles Read</div>
+      <div class="stat-delta">↑ 2 this week</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-num">${APP.bookmarks.length}</div>
+      <div class="stat-label">Bookmarks</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-num">${APP.comments.filter(c=>c.author==='Alex R.').length || 3}</div>
+      <div class="stat-label">Comments Posted</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="flex-between" style="margin-bottom:20px">
+      <div class="card-title" style="margin:0">Latest <span>Articles</span></div>
+      <div class="flex-gap">
+        <button class="btn btn-sm btn-outline" onclick="navigateTo('explore')">Browse Topics</button>
+      </div>
+    </div>
+    ${articles.map(a => articleRow(a, true)).join('')}
+  </div>`;
+}
+
+function articleRow(a, showBookmark=false) {
+  const isBookmarked = APP.bookmarks.includes(a.id);
+  return `
+  <div class="article-row" onclick="readArticle(${a.id})">
+    <div class="article-thumb">${a.thumb}</div>
+    <div class="article-info">
+      <div class="article-cat">${a.cat}</div>
+      <div class="article-title">${a.title}</div>
+      <div class="article-meta">
+        <span>${a.author}</span>
+        <span>⏱ ${a.mins} min</span>
+        <span>♥ ${(a.likes/1000>=1?(a.likes/1000).toFixed(1)+'k':a.likes)}</span>
+        <span>💬 ${a.comments}</span>
+      </div>
+    </div>
+    <div class="article-actions">
+      ${showBookmark ? `<button class="btn-icon ${isBookmarked?'':'outlined'}" onclick="event.stopPropagation();toggleBookmark(${a.id},this)" title="${isBookmarked?'Remove bookmark':'Bookmark'}" style="${isBookmarked?'color:var(--gold)':''}">${isBookmarked?'🔖':'🏷'}</button>` : ''}
+      <button class="btn-icon" onclick="event.stopPropagation();openModal('commentModal')" title="Comment">💬</button>
+    </div>
+  </div>`;
+}
+
+function renderExplore() {
+  const cats = [...new Set(APP.articles.map(a=>a.cat))];
+  const icons = {Philosophy:'💡',Technology:'💻',Science:'🔬',Arts:'🎭',Economics:'💼',Environment:'🌿',Culture:'🎨',Health:'❤️'};
+  return `
+  <div class="page-header"><h1>Explore <span>Topics</span></h1><p>Browse articles by subject area.</p></div>
+  <div class="grid-3" style="margin-bottom:28px">
+    ${cats.map(cat => {
+      const count = APP.articles.filter(a=>a.cat===cat&&a.status==='published').length;
+      return `<div class="card" style="cursor:pointer;margin:0;transition:all var(--transition)" onclick="toast('Showing ${cat} articles…')">
+        <div style="font-size:36px;margin-bottom:12px">${icons[cat]||'📄'}</div>
+        <div style="font-family:var(--ff-display);font-size:17px;font-weight:600;margin-bottom:4px">${cat}</div>
+        <div style="font-size:12px;color:var(--ink-muted)">${count} article${count!==1?'s':''}</div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="card">
+    <div class="card-title">All <span>Articles</span></div>
+    ${APP.articles.filter(a=>a.status==='published').map(a=>articleRow(a,true)).join('')}
+  </div>`;
+}
+
+function renderSearch() {
+  return `
+  <div class="page-header"><h1>Search <span>Articles</span></h1></div>
+  <div class="card">
+    <div class="search-bar" style="max-width:100%;margin-bottom:24px">
+      <span style="color:var(--ink-faint)">🔍</span>
+      <input type="text" placeholder="Search by title, topic, or author…" id="searchInput" oninput="doSearch(this.value)" style="font-size:15px">
+    </div>
+    <div id="search-results">
+      ${APP.articles.filter(a=>a.status==='published').map(a=>articleRow(a,true)).join('')}
+    </div>
+  </div>`;
+}
+
+function doSearch(q) {
+  const res = document.getElementById('search-results');
+  if(!q) { res.innerHTML = APP.articles.filter(a=>a.status==='published').map(a=>articleRow(a,true)).join(''); return; }
+  const matches = APP.articles.filter(a=>a.status==='published'&&(a.title.toLowerCase().includes(q.toLowerCase())||a.cat.toLowerCase().includes(q.toLowerCase())||a.author.toLowerCase().includes(q.toLowerCase())));
+  res.innerHTML = matches.length ? matches.map(a=>articleRow(a,true)).join('') : `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No results for "${q}"</div><div class="empty-sub">Try a different search term.</div></div>`;
+}
+
+function renderBookmarks() {
+  const bm = APP.articles.filter(a=>APP.bookmarks.includes(a.id));
+  return `
+  <div class="page-header"><h1>Your <span>Bookmarks</span></h1><p>${bm.length} saved article${bm.length!==1?'s':''}</p></div>
+  <div class="card">
+    ${bm.length ? bm.map(a=>articleRow(a,true)).join('') : `
+    <div class="empty-state">
+      <div class="empty-icon">🔖</div>
+      <div class="empty-title">No bookmarks yet</div>
+      <div class="empty-sub">Browse articles and tap the bookmark icon to save them here.</div>
+      <div class="btn btn-gold" onclick="navigateTo('home')">Browse Articles</div>
+    </div>`}
+  </div>`;
+}
+
+function renderHistory() {
+  return `
+  <div class="page-header"><h1>Reading <span>History</span></h1><p>Articles you've opened recently.</p></div>
+  <div class="card">
+    ${APP.readHistory.map(h => {
+      const a = APP.articles.find(x=>x.id===h.id);
+      if(!a) return '';
+      return `
+      <div class="article-row" onclick="readArticle(${a.id})">
+        <div class="article-thumb">${a.thumb}</div>
+        <div class="article-info">
+          <div class="article-cat">${a.cat} · ${h.lastRead}</div>
+          <div class="article-title">${a.title}</div>
+          <div style="margin-top:8px">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--ink-faint);margin-bottom:3px">
+              <span>Progress</span><span>${h.progress}%</span>
+            </div>
+            <div class="progress-bar-h"><div class="progress-fill" style="width:${h.progress}%"></div></div>
+          </div>
+        </div>
+        <div class="article-actions">
+          <button class="btn-icon" onclick="event.stopPropagation();toggleBookmark(${a.id},this)" title="Bookmark">🏷</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderMyComments() {
+  return `
+  <div class="page-header"><h1>My <span>Comments</span></h1><p>Your recent discussion activity.</p></div>
+  <div class="card">
+    ${APP.comments.slice(0,3).map(c => {
+      const a = APP.articles.find(x=>x.id===c.articleId);
+      return `
+      <div class="comment-item">
+        <div class="avatar-sm" style="width:36px;height:36px;font-size:12px;flex-shrink:0">${APP.user.initials}</div>
+        <div class="comment-body">
+          <div style="margin-bottom:4px"><span class="comment-author-name">${APP.user.name}</span><span class="comment-date">${c.date}</span></div>
+          <div style="font-size:12px;color:var(--gold);margin-bottom:4px">on: ${a?a.title:'Unknown Article'}</div>
+          <div class="comment-text">${c.text}</div>
+          <div class="comment-actions-row"><span>♥ ${c.likes}</span><span onclick="toast('Reply coming soon!')">↩ Reply</span><span onclick="toast('Comment deleted.')" style="color:var(--rust)">🗑 Delete</span></div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderReaderProfile() {
+  return `
+  <div class="page-header"><h1>My <span>Profile</span></h1></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Personal <span>Info</span></div>
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+        <div class="avatar-sm" style="width:64px;height:64px;font-size:22px">${APP.user.initials}</div>
+        <div>
+          <div style="font-family:var(--ff-display);font-size:20px;font-weight:600">${APP.user.name}</div>
+          <div style="font-size:13px;color:var(--ink-muted)">Reader · Member since Jan 2025</div>
+        </div>
+      </div>
+      <div class="form-group"><div class="form-label">Full Name</div><input class="form-input" value="${APP.user.name}"></div>
+      <div class="form-group"><div class="form-label">Email</div><input class="form-input" value="alex@example.com" type="email"></div>
+      <div class="form-group"><div class="form-label">Bio</div><textarea class="form-input" placeholder="Tell us about yourself…"></textarea></div>
+      <button class="btn btn-gold" onclick="toast('Profile saved!')">Save Changes</button>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Reading <span>Stats</span></div>
+        <div class="stat-grid" style="grid-template-columns:1fr 1fr;gap:12px;margin:0">
+          <div class="stat-card"><div class="stat-num">${APP.readHistory.length}</div><div class="stat-label">Read</div></div>
+          <div class="stat-card blue"><div class="stat-num">${APP.bookmarks.length}</div><div class="stat-label">Saved</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Newsletter <span>Preferences</span></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          ${['Weekly Essay Digest','Breaking News','New Series Alerts','Editor Picks'].map(pref=>`
+          <div class="flex-between">
+            <span style="font-size:14px">${pref}</span>
+            <button class="toggle-switch on" onclick="this.classList.toggle('on')"></button>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════
+//  WRITER PAGES
+// ═══════════════════════════════════════
+function renderWriterDash() {
+  const myArticles = APP.articles.filter(a=>a.authorId==='EL');
+  const totalReads = myArticles.reduce((s,a)=>s+a.reads,0);
+  const totalLikes = myArticles.reduce((s,a)=>s+a.likes,0);
+  return `
+  <div class="page-header">
+    <h1>Writer <span>Dashboard</span></h1>
+    <p>Welcome back, ${APP.user.name}. Here's how your content is performing.</p>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-num">${myArticles.length}</div>
+      <div class="stat-label">Total Articles</div>
+      <div class="stat-delta">↑ 2 this month</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-num">${(totalReads/1000).toFixed(1)}K</div>
+      <div class="stat-label">Total Reads</div>
+      <div class="stat-delta">↑ 12% vs last month</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-num">${totalLikes}</div>
+      <div class="stat-label">Total Likes</div>
+      <div class="stat-delta">↑ 8% vs last month</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-num">${APP.comments.length}</div>
+      <div class="stat-label">New Comments</div>
+      <div class="stat-delta">Needs review</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:16px">
+        <div class="card-title" style="margin:0">My <span>Articles</span></div>
+        <button class="btn btn-sm btn-outline" onclick="navigateTo('w-articles')">View All</button>
+      </div>
+      ${myArticles.slice(0,3).map(a=>`
+      <div class="article-row" onclick="navigateTo('w-articles')">
+        <div class="article-thumb">${a.thumb}</div>
+        <div class="article-info">
+          <div class="article-cat">${a.cat}</div>
+          <div class="article-title">${a.title}</div>
+          <div class="article-meta"><span>👁 ${a.reads.toLocaleString()}</span><span>♥ ${a.likes}</span><span class="badge badge-${a.status}">${a.status}</span></div>
+        </div>
+      </div>`).join('')}
+    </div>
+
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:16px">
+        <div class="card-title" style="margin:0">Recent <span>Comments</span></div>
+        <button class="btn btn-sm btn-outline" onclick="navigateTo('w-comments')">View All</button>
+      </div>
+      ${APP.comments.slice(0,3).map(c=>{
+        const a = APP.articles.find(x=>x.id===c.articleId);
+        return `
+        <div class="comment-item">
+          <div class="avatar-sm" style="width:32px;height:32px;font-size:11px;flex-shrink:0">${c.initials}</div>
+          <div class="comment-body">
+            <div><span class="comment-author-name">${c.author}</span><span class="comment-date">${c.date}</span></div>
+            <div style="font-size:11px;color:var(--gold);margin:2px 0">on: ${a?a.title.slice(0,35)+'…':'Unknown'}</div>
+            <div class="comment-text" style="font-size:13px">${c.text.slice(0,80)}…</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="flex-between" style="margin-bottom:20px">
+      <div class="card-title" style="margin:0">Weekly <span>Reads</span></div>
+      <div style="font-size:12px;color:var(--ink-faint)">Last 7 days</div>
+    </div>
+    ${weeklyChart([320,445,290,510,380,620,480],'Reads')}
+  </div>`;
+}
+
+function weeklyChart(data, label) {
+  const max = Math.max(...data);
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  return `<div class="chart-bars">
+    ${data.map((v,i)=>`
+    <div class="chart-bar-wrap">
+      <div class="chart-bar" style="height:${Math.round((v/max)*100)}%">
+        <div class="chart-bar-tip">${v} ${label}</div>
+      </div>
+      <div class="chart-label">${days[i]}</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function renderEditor() {
+  return `
+  <div class="page-header"><h1>Write <span>New Article</span></h1><p>Your draft is saved automatically.</p></div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <!-- Meta -->
+    <div style="padding:24px 24px 0">
+      <div class="editor-meta-row">
+        <div class="form-group" style="margin:0">
+          <div class="form-label">Article Title</div>
+          <input class="form-input" id="ed-title" placeholder="An unforgettable headline…" value="${APP.writerDraft.title}" oninput="APP.writerDraft.title=this.value">
+        </div>
+        <div class="form-group" style="margin:0">
+          <div class="form-label">Category</div>
+          <select class="form-input" id="ed-cat" onchange="APP.writerDraft.category=this.value">
+            ${['Philosophy','Technology','Science','Arts','Economics','Environment','Culture','Health'].map(c=>`<option${c===APP.writerDraft.category?' selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Excerpt / Summary</div>
+        <textarea class="form-input" id="ed-excerpt" placeholder="A compelling summary (2–3 sentences)…" rows="2" oninput="APP.writerDraft.excerpt=this.value">${APP.writerDraft.excerpt}</textarea>
+      </div>
+    </div>
+    <!-- Toolbar -->
+    <div class="editor-toolbar">
+      <button class="tb-btn" onclick="fmtDoc('bold')"><b>B</b></button>
+      <button class="tb-btn" onclick="fmtDoc('italic')"><i>I</i></button>
+      <button class="tb-btn" onclick="fmtDoc('underline')"><u>U</u></button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" onclick="fmtDoc('formatBlock','H2')">H2</button>
+      <button class="tb-btn" onclick="fmtDoc('formatBlock','H3')">H3</button>
+      <button class="tb-btn" onclick="fmtDoc('formatBlock','P')">¶</button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" onclick="fmtDoc('insertUnorderedList')">• List</button>
+      <button class="tb-btn" onclick="fmtDoc('insertOrderedList')">1. List</button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" onclick="fmtDoc('formatBlock','BLOCKQUOTE')">" Quote</button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" onclick="fmtDoc('justifyLeft')">⬅</button>
+      <button class="tb-btn" onclick="fmtDoc('justifyCenter')">⬛</button>
+      <button class="tb-btn" onclick="fmtDoc('justifyRight')">➡</button>
+    </div>
+    <!-- Body -->
+    <div id="article-editor" contenteditable="true" 
+      style="min-height:420px;padding:28px;outline:none;font-family:var(--ff-body);font-size:17px;line-height:1.8;color:var(--ink)"
+      oninput="APP.writerDraft.body=this.innerHTML"
+      data-placeholder="Start writing your article here…"
+    >${APP.writerDraft.body || ''}</div>
+    <!-- Footer -->
+    <div style="padding:16px 24px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div style="font-size:12px;color:var(--ink-faint)" id="word-count">0 words</div>
+      <div class="flex-gap">
+        <button class="btn btn-outline" onclick="saveDraft()">💾 Save Draft</button>
+        <button class="btn btn-gold" onclick="openModal('publishModal')">Submit for Review →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function fmtDoc(cmd, val) {
+  document.execCommand(cmd, false, val||null);
+  updateWordCount();
+}
+
+function updateWordCount() {
+  const ed = document.getElementById('article-editor');
+  if(!ed) return;
+  const words = ed.innerText.trim().split(/\s+/).filter(w=>w).length;
+  const wc = document.getElementById('word-count');
+  if(wc) wc.textContent = words + ' words · ~' + Math.max(1,Math.round(words/238)) + ' min read';
+}
+
+function saveDraft() {
+  const ed = document.getElementById('article-editor');
+  if(ed) APP.writerDraft.body = ed.innerHTML;
+  APP.writerDraft.title = document.getElementById('ed-title')?.value || APP.writerDraft.title;
+  toast('💾 Draft saved!');
+}
+
+function confirmPublish() {
+  closeModal('publishModal');
+  const title = APP.writerDraft.title || 'Untitled Article';
+  APP.articles.push({
+    id: APP.articles.length+1,
+    title: title,
+    cat: APP.writerDraft.category,
+    author: APP.user.name,
+    authorId: APP.user.initials,
+    date: 'Just now',
+    reads: 0, likes: 0, comments: 0,
+    status: 'review', mins: 5,
+    excerpt: APP.writerDraft.excerpt,
+    thumb: '📝'
+  });
+  APP.writerDraft = {title:'',category:'Philosophy',excerpt:'',body:''};
+  toast('📤 Article submitted for review!');
+  navigateTo('w-articles');
+}
+
+function renderWriterArticles() {
+  const mine = APP.articles.filter(a=>a.authorId===APP.user.initials||a.author===APP.user.name);
+  return `
+  <div class="page-header flex-between">
+    <div><h1>My <span>Articles</span></h1><p>${mine.length} articles total</p></div>
+    <button class="btn btn-gold" onclick="navigateTo('w-editor')">+ New Article</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="data-table">
+      <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Reads</th><th>Likes</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${mine.map(a=>`
+        <tr>
+          <td><div style="font-family:var(--ff-display);font-weight:600;font-size:14px;max-width:280px">${a.title}</div></td>
+          <td><span style="font-size:12px;color:var(--gold);font-weight:500">${a.cat}</span></td>
+          <td><span class="badge badge-${a.status}">${a.status}</span></td>
+          <td>${a.reads.toLocaleString()}</td>
+          <td>${a.likes}</td>
+          <td style="font-size:13px;color:var(--ink-muted)">${a.date}</td>
+          <td>
+            <div class="flex-gap">
+              <button class="btn-icon" onclick="readArticle(${a.id})" title="Preview">👁</button>
+              <button class="btn-icon" onclick="editArticle(${a.id})" title="Edit">✏️</button>
+              <button class="btn-icon" onclick="deleteArticle(${a.id})" title="Delete" style="color:var(--rust)">🗑</button>
+            </div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function renderWriterComments() {
+  return `
+  <div class="page-header"><h1>Reader <span>Comments</span></h1><p>Manage comments on your articles.</p></div>
+  <div class="card">
+    ${APP.comments.map(c=>{
+      const a = APP.articles.find(x=>x.id===c.articleId);
+      return `
+      <div class="comment-item">
+        <div class="avatar-sm" style="width:38px;height:38px;font-size:13px;flex-shrink:0">${c.initials}</div>
+        <div class="comment-body">
+          <div><span class="comment-author-name">${c.author}</span><span class="comment-date">${c.date}</span></div>
+          <div style="font-size:11px;color:var(--gold);margin:2px 0">on: ${a?a.title:'Unknown Article'}</div>
+          <div class="comment-text">${c.text}</div>
+          <div class="comment-actions-row">
+            <span>♥ ${c.likes}</span>
+            <span onclick="toast('Reply sent!')" style="color:var(--gold)">↩ Reply</span>
+            <span onclick="removeComment(${c.id})" style="color:var(--rust)">🗑 Remove</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderWriterAnalytics() {
+  const mine = APP.articles.filter(a=>a.authorId===APP.user.initials||a.author===APP.user.name);
+  return `
+  <div class="page-header"><h1>Content <span>Analytics</span></h1><p>Performance metrics for your published work.</p></div>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-num">${mine.reduce((s,a)=>s+a.reads,0).toLocaleString()}</div><div class="stat-label">Total Reads</div><div class="stat-delta">↑ 12%</div></div>
+    <div class="stat-card blue"><div class="stat-num">${mine.reduce((s,a)=>s+a.likes,0)}</div><div class="stat-label">Total Likes</div><div class="stat-delta">↑ 8%</div></div>
+    <div class="stat-card green"><div class="stat-num">${mine.reduce((s,a)=>s+a.comments,0)}</div><div class="stat-label">Total Comments</div></div>
+    <div class="stat-card"><div class="stat-num">${mine.filter(a=>a.status==='published').length}</div><div class="stat-label">Published</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Daily <span>Reads</span> (Last 7 Days)</div>
+      ${weeklyChart([180,260,195,340,290,480,320],'reads')}
+    </div>
+    <div class="card">
+      <div class="card-title">Daily <span>Likes</span> (Last 7 Days)</div>
+      ${weeklyChart([22,38,19,54,41,72,48],'likes')}
+    </div>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:20px 24px;border-bottom:1px solid var(--border)">
+      <div class="card-title" style="margin:0">Article <span>Performance</span></div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Article</th><th>Reads</th><th>Likes</th><th>Comments</th><th>Avg. Read %</th></tr></thead>
+      <tbody>
+        ${mine.map(a=>`
+        <tr>
+          <td style="font-family:var(--ff-display);font-weight:600;font-size:14px">${a.title.slice(0,45)}${a.title.length>45?'…':''}</td>
+          <td>${a.reads.toLocaleString()}</td>
+          <td>${a.likes}</td>
+          <td>${a.comments}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="progress-bar-h" style="width:80px;margin:0"><div class="progress-fill" style="width:${Math.floor(Math.random()*40+50)}%"></div></div>
+              <span style="font-size:12px;color:var(--ink-muted)">${Math.floor(Math.random()*40+50)}%</span>
+            </div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function renderWriterProfile() {
+  return `
+  <div class="page-header"><h1>Author <span>Profile</span></h1></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Public <span>Profile</span></div>
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+        <div class="avatar-sm" style="width:72px;height:72px;font-size:24px">${APP.user.initials}</div>
+        <div>
+          <div style="font-family:var(--ff-display);font-size:20px;font-weight:600">${APP.user.name}</div>
+          <div style="font-size:12px;color:var(--gold);font-weight:500;text-transform:uppercase;letter-spacing:.06em">Senior Writer</div>
+        </div>
+      </div>
+      <div class="form-group"><div class="form-label">Display Name</div><input class="form-input" value="${APP.user.name}"></div>
+      <div class="form-group"><div class="form-label">Tagline / Role</div><input class="form-input" value="Senior Correspondent · Ideas & Culture"></div>
+      <div class="form-group"><div class="form-label">Bio</div><textarea class="form-input" rows="4" placeholder="Tell readers about your writing…">Writing about the intersection of technology, culture, and the future of human experience.</textarea></div>
+      <div class="form-group"><div class="form-label">Website</div><input class="form-input" placeholder="https://yoursite.com"></div>
+      <div class="flex-gap">
+        <input class="form-input" placeholder="Twitter/X handle" style="flex:1">
+        <input class="form-input" placeholder="LinkedIn URL" style="flex:1">
+      </div>
+      <button class="btn btn-gold" style="margin-top:16px" onclick="toast('Profile updated!')">Save Profile</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Account <span>Settings</span></div>
+      <div class="form-group"><div class="form-label">Email</div><input class="form-input" value="elena@meridian.com" type="email"></div>
+      <div class="form-group"><div class="form-label">New Password</div><input class="form-input" type="password" placeholder="Leave blank to keep current"></div>
+      <div class="form-group"><div class="form-label">Confirm Password</div><input class="form-input" type="password" placeholder="Repeat new password"></div>
+      <button class="btn btn-outline" onclick="toast('Password changed!')" style="margin-bottom:16px">Change Password</button>
+      <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px">
+        <div class="form-label" style="color:var(--rust)">Danger Zone</div>
+        <button class="btn btn-danger" onclick="toast('Account deletion request sent.')">Request Account Deletion</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════
+//  ADMIN PAGES
+// ═══════════════════════════════════════
+function renderAdminOverview() {
+  const published = APP.articles.filter(a=>a.status==='published').length;
+  const review = APP.articles.filter(a=>a.status==='review').length;
+  const totalReads = APP.articles.reduce((s,a)=>s+a.reads,0);
+  return `
+  <div class="page-header"><h1>Platform <span>Overview</span></h1><p>Meridian health at a glance.</p></div>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-num">${APP.articles.length}</div><div class="stat-label">Total Articles</div><div class="stat-delta">↑ 3 this week</div></div>
+    <div class="stat-card blue"><div class="stat-num">${APP.users.length}</div><div class="stat-label">Total Users</div><div class="stat-delta">↑ 12 this month</div></div>
+    <div class="stat-card green"><div class="stat-num">${(totalReads/1000).toFixed(0)}K</div><div class="stat-label">Total Reads</div><div class="stat-delta">↑ 18%</div></div>
+    <div class="stat-card red"><div class="stat-num">${review}</div><div class="stat-label">Pending Review</div><div class="stat-delta down">Needs attention</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Weekly <span>Activity</span></div>
+      ${weeklyChart([1200,1840,1390,2100,1650,2800,2140],'reads')}
+    </div>
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:16px">
+        <div class="card-title" style="margin:0">Review <span>Queue</span></div>
+        <button class="btn btn-sm btn-outline" onclick="navigateTo('a-review')">View All</button>
+      </div>
+      ${APP.articles.filter(a=>a.status==='review').map(a=>`
+      <div class="article-row" style="cursor:default">
+        <div class="article-thumb">${a.thumb}</div>
+        <div class="article-info">
+          <div class="article-cat">${a.cat} · ${a.author}</div>
+          <div class="article-title">${a.title}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button class="btn btn-sm" style="background:#d0e8c5;color:#1a4008;border:none" onclick="approveArticle(${a.id})">✓</button>
+          <button class="btn btn-sm btn-danger" onclick="rejectArticle(${a.id})">✗</button>
+        </div>
+      </div>`).join('')}
+      ${APP.articles.filter(a=>a.status==='review').length===0?`<div class="empty-state" style="padding:24px"><div class="empty-icon">✅</div><div class="empty-title">All clear!</div></div>`:''}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="flex-between" style="margin-bottom:16px">
+      <div class="card-title" style="margin:0">Recent <span>Users</span></div>
+      <button class="btn btn-sm btn-outline" onclick="navigateTo('a-users')">Manage All</button>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody>
+        ${APP.users.slice(0,4).map(u=>`
+        <tr>
+          <td><div style="font-weight:600;font-size:14px">${u.name}</div><div style="font-size:12px;color:var(--ink-faint)">${u.email}</div></td>
+          <td><span class="badge badge-${u.role==='admin'?'published':u.role==='writer'?'review':'active'}">${u.role}</span></td>
+          <td><span class="badge badge-${u.status}">${u.status}</span></td>
+          <td style="font-size:13px;color:var(--ink-muted)">${u.joined}</td>
+          <td><button class="btn-icon" onclick="toast('User managed.')">⚙️</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function renderAdminArticles() {
+  return `
+  <div class="page-header flex-between">
+    <div><h1>All <span>Articles</span></h1><p>${APP.articles.length} articles on the platform</p></div>
+    <div class="flex-gap">
+      <select class="form-input" style="width:140px" onchange="filterArticles(this.value)">
+        <option value="all">All Status</option>
+        <option value="published">Published</option>
+        <option value="review">In Review</option>
+        <option value="draft">Draft</option>
+        <option value="rejected">Rejected</option>
+      </select>
+    </div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="data-table" id="articles-table">
+      <thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Status</th><th>Reads</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody id="articles-tbody">
+        ${articlesTableRows(APP.articles)}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function articlesTableRows(articles) {
+  return articles.map(a=>`
+  <tr id="article-row-${a.id}">
+    <td><div style="font-family:var(--ff-display);font-weight:600;font-size:14px;max-width:260px">${a.title}</div></td>
+    <td style="font-size:13px">${a.author}</td>
+    <td><span style="font-size:12px;color:var(--gold);font-weight:500">${a.cat}</span></td>
+    <td><span class="badge badge-${a.status}">${a.status}</span></td>
+    <td>${a.reads.toLocaleString()}</td>
+    <td style="font-size:13px;color:var(--ink-muted)">${a.date}</td>
+    <td>
+      <div class="flex-gap">
+        <button class="btn-icon" onclick="readArticle(${a.id})" title="View">👁</button>
+        ${a.status==='review'?`<button class="btn-icon" style="color:#1a4008" onclick="approveArticle(${a.id})" title="Approve">✓</button><button class="btn-icon" style="color:var(--rust)" onclick="rejectArticle(${a.id})" title="Reject">✗</button>`:''}
+        <button class="btn-icon" onclick="deleteArticle(${a.id})" title="Delete" style="color:var(--rust)">🗑</button>
+      </div>
+    </td>
+  </tr>`).join('');
+}
+
+function filterArticles(status) {
+  const tbody = document.getElementById('articles-tbody');
+  if(!tbody) return;
+  const filtered = status==='all' ? APP.articles : APP.articles.filter(a=>a.status===status);
+  tbody.innerHTML = articlesTableRows(filtered);
+}
+
+function renderAdminUsers() {
+  return `
+  <div class="page-header flex-between">
+    <div><h1>Users & <span>Writers</span></h1><p>${APP.users.length} registered users</p></div>
+    <button class="btn btn-gold" onclick="toast('Invite sent!')">+ Invite Writer</button>
+  </div>
+  <div class="tab-bar">
+    <div class="tab-btn active" onclick="filterUsers('all',this)">All (${APP.users.length})</div>
+    <div class="tab-btn" onclick="filterUsers('writer',this)">Writers (${APP.users.filter(u=>u.role==='writer').length})</div>
+    <div class="tab-btn" onclick="filterUsers('reader',this)">Readers (${APP.users.filter(u=>u.role==='reader').length})</div>
+    <div class="tab-btn" onclick="filterUsers('pending',this)">Pending (${APP.users.filter(u=>u.status==='pending').length})</div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table class="data-table">
+      <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Articles</th><th>Joined</th><th>Actions</th></tr></thead>
+      <tbody id="users-tbody">${usersTableRows(APP.users)}</tbody>
+    </table>
+  </div>`;
+}
+
+function usersTableRows(users) {
+  return users.map(u=>`
+  <tr>
+    <td>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar-sm" style="width:32px;height:32px;font-size:11px;flex-shrink:0">${u.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div>
+        <div><div style="font-weight:600;font-size:14px">${u.name}</div><div style="font-size:12px;color:var(--ink-faint)">${u.email}</div></div>
+      </div>
+    </td>
+    <td><span class="badge badge-${u.role==='writer'?'review':'active'}">${u.role}</span></td>
+    <td><span class="badge badge-${u.status}">${u.status}</span></td>
+    <td>${u.articles}</td>
+    <td style="font-size:13px;color:var(--ink-muted)">${u.joined}</td>
+    <td>
+      <div class="flex-gap">
+        ${u.status==='pending'?`<button class="btn btn-sm" style="background:#d0e8c5;color:#1a4008;border:none" onclick="approveUser('${u.name}')">Approve</button>`:''}
+        ${u.status==='active'?`<button class="btn btn-sm btn-danger" onclick="suspendUser('${u.name}')">Suspend</button>`:''}
+        ${u.status==='suspended'?`<button class="btn btn-sm btn-outline" onclick="reactivateUser('${u.name}')">Reactivate</button>`:''}
+        <button class="btn-icon" onclick="toast('Editing user…')">✏️</button>
+      </div>
+    </td>
+  </tr>`).join('');
+}
+
+function filterUsers(role, el) {
+  document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const tbody = document.getElementById('users-tbody');
+  if(!tbody) return;
+  const filtered = role==='all' ? APP.users : role==='pending' ? APP.users.filter(u=>u.status==='pending') : APP.users.filter(u=>u.role===role);
+  tbody.innerHTML = usersTableRows(filtered);
+}
+
+function renderAdminReview() {
+  const queue = APP.articles.filter(a=>a.status==='review');
+  return `
+  <div class="page-header"><h1>Review <span>Queue</span></h1><p>${queue.length} article${queue.length!==1?'s':''} awaiting editorial review.</p></div>
+  ${queue.length===0 ? `
+  <div class="card">
+    <div class="empty-state">
+      <div class="empty-icon">✅</div>
+      <div class="empty-title">Queue is clear!</div>
+      <div class="empty-sub">All submitted articles have been reviewed. Check back later.</div>
+    </div>
+  </div>` : queue.map(a=>`
+  <div class="card" id="review-card-${a.id}">
+    <div class="flex-between" style="margin-bottom:16px">
+      <div>
+        <div style="font-size:11px;color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">${a.cat} · Submitted ${a.date}</div>
+        <div style="font-family:var(--ff-display);font-size:20px;font-weight:700">${a.title}</div>
+        <div style="font-size:13px;color:var(--ink-muted);margin-top:4px">by ${a.author} · ~${a.mins} min read</div>
+      </div>
+      <div class="flex-gap">
+        <button class="btn btn-outline" onclick="readArticle(${a.id})">Preview</button>
+        <button class="btn" style="background:#d0e8c5;color:#1a4008;border:none" onclick="approveArticle(${a.id})">✓ Approve</button>
+        <button class="btn btn-danger" onclick="rejectArticle(${a.id})">✗ Reject</button>
+      </div>
+    </div>
+    <div style="font-family:var(--ff-body);font-size:15px;color:var(--ink-soft);line-height:1.7;border-top:1px solid var(--border);padding-top:14px">${a.excerpt}</div>
+    <div style="margin-top:14px">
+      <div class="form-label">Editor Notes (optional)</div>
+      <textarea class="form-input" placeholder="Leave feedback for the writer…" rows="2"></textarea>
+    </div>
+  </div>`).join('')}`;
+}
+
+function renderAdminComments() {
+  return `
+  <div class="page-header"><h1>Comment <span>Moderation</span></h1><p>Review and manage reader comments.</p></div>
+  <div class="card">
+    ${APP.comments.map(c=>{
+      const a = APP.articles.find(x=>x.id===c.articleId);
+      return `
+      <div class="comment-item" id="admin-comment-${c.id}">
+        <div class="avatar-sm" style="width:38px;height:38px;font-size:13px;flex-shrink:0">${c.initials}</div>
+        <div class="comment-body" style="flex:1">
+          <div><span class="comment-author-name">${c.author}</span><span class="comment-date">${c.date}</span></div>
+          <div style="font-size:11px;color:var(--gold);margin:2px 0">on: ${a?a.title:'Unknown'}</div>
+          <div class="comment-text">${c.text}</div>
+          <div class="comment-actions-row">
+            <span>♥ ${c.likes}</span>
+            <span onclick="removeComment(${c.id})" style="color:var(--rust)">🗑 Remove</span>
+            <span onclick="toast('User warned!')" style="color:var(--ink-muted)">⚠️ Warn User</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderAdminSettings() {
+  return `
+  <div class="page-header"><h1>Platform <span>Settings</span></h1></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">General <span>Settings</span></div>
+      <div class="form-group"><div class="form-label">Platform Name</div><input class="form-input" value="Meridian"></div>
+      <div class="form-group"><div class="form-label">Tagline</div><input class="form-input" value="A Journal of Ideas"></div>
+      <div class="form-group"><div class="form-label">Contact Email</div><input class="form-input" value="hello@meridian.com"></div>
+      <button class="btn btn-gold" onclick="toast('Settings saved!')">Save Settings</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Content <span>Policy</span></div>
+      ${['Allow reader comments','Require email verification','New writer approval required','Auto-publish trusted writers'].map(s=>`
+      <div class="flex-between" style="margin-bottom:16px">
+        <span style="font-size:14px">${s}</span>
+        <button class="toggle-switch on" onclick="this.classList.toggle('on')"></button>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Platform <span>Stats</span> (Read-only)</div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num">${APP.articles.length}</div><div class="stat-label">Total Articles</div></div>
+      <div class="stat-card blue"><div class="stat-num">${APP.users.length}</div><div class="stat-label">Total Users</div></div>
+      <div class="stat-card green"><div class="stat-num">${APP.comments.length}</div><div class="stat-label">Total Comments</div></div>
+      <div class="stat-card red"><div class="stat-num">${APP.articles.filter(a=>a.status==='review').length}</div><div class="stat-label">In Review</div></div>
+    </div>
+  </div>`;
+}
+
+function renderSettings() {
+  return `
+  <div class="page-header"><h1>Account <span>Settings</span></h1></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Security</div>
+      <div class="form-group"><div class="form-label">Current Password</div><input class="form-input" type="password" placeholder="Enter current password"></div>
+      <div class="form-group"><div class="form-label">New Password</div><input class="form-input" type="password" placeholder="New password"></div>
+      <div class="form-group"><div class="form-label">Confirm</div><input class="form-input" type="password" placeholder="Repeat new password"></div>
+      <button class="btn btn-gold" onclick="toast('Password updated!')">Update Password</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Notifications</div>
+      ${['New comments on my activity','Weekly digest email','Platform announcements','Reply notifications'].map(s=>`
+      <div class="flex-between" style="margin-bottom:16px">
+        <span style="font-size:14px">${s}</span>
+        <button class="toggle-switch on" onclick="this.classList.toggle('on')"></button>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════
+function readArticle(id) {
+  const a = APP.articles.find(x=>x.id===id);
+  if(!a) return;
+  // add to history
+  if(!APP.readHistory.find(h=>h.id===id)) APP.readHistory.unshift({id,progress:5,lastRead:'Just now'});
+  document.getElementById('article-modal-content').innerHTML = `
+    <div style="font-size:11px;color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">${a.cat}</div>
+    <div style="font-family:var(--ff-display);font-size:26px;font-weight:700;line-height:1.2;margin-bottom:12px">${a.title}</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;font-size:13px;color:var(--ink-muted)">
+      <span>${a.author}</span><span>·</span><span>${a.date}</span><span>·</span><span>⏱ ${a.mins} min read</span>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:20px;font-family:var(--ff-body);font-size:16px;line-height:1.8;color:var(--ink-soft)">
+      <p style="margin-bottom:16px">${a.excerpt}</p>
+      <p style="margin-bottom:16px">This is a preview of the full article. In a real platform, the complete text would appear here with rich formatting, images, pull quotes, and interactive elements that bring the writing to life.</p>
+      <p style="margin-bottom:16px">The Meridian LMS platform provides readers with a seamless, focused reading experience — free from distractions and optimised for long-form content consumption.</p>
+      <blockquote style="border-left:4px solid var(--gold);padding-left:20px;margin:24px 0;font-style:italic;color:var(--ink-muted);font-size:18px;line-height:1.6">
+        "The best writing doesn't just inform — it transforms the reader."
+      </blockquote>
+      <p>Continue reading the full article on the Meridian platform. Subscribe to get unlimited access to all long-form essays and investigations.</p>
+    </div>
+    <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-gold" onclick="toggleBookmark(${a.id},null);closeModal('articleModal')">🔖 Bookmark</button>
+      <button class="btn btn-outline" onclick="openModal('commentModal')">💬 Comment</button>
+      <button class="btn btn-outline" onclick="toast('Link copied!');closeModal('articleModal')">🔗 Share</button>
+      <div style="margin-left:auto;font-size:13px;color:var(--ink-faint)">♥ ${a.likes.toLocaleString()} likes</div>
+    </div>`;
+  openModal('articleModal');
+}
+
+function toggleBookmark(id, el) {
+  const idx = APP.bookmarks.indexOf(id);
+  if(idx===-1) {
+    APP.bookmarks.push(id);
+    if(el) { el.textContent='🔖'; el.style.color='var(--gold)'; }
+    toast('🔖 Article bookmarked!');
+  } else {
+    APP.bookmarks.splice(idx,1);
+    if(el) { el.textContent='🏷'; el.style.color=''; }
+    toast('Bookmark removed.');
+  }
+  // refresh nav badge
+  const navBm = document.querySelector('#nav-bookmarks .nav-badge');
+  if(navBm) navBm.textContent = APP.bookmarks.length;
+}
+
+function approveArticle(id) {
+  const a = APP.articles.find(x=>x.id===id);
+  if(a) { a.status='published'; toast('✅ Article approved and published!'); }
+  const card = document.getElementById('review-card-'+id);
+  if(card) card.remove();
+  const row = document.getElementById('article-row-'+id);
+  if(row) row.querySelector('td:nth-child(4) .badge').className='badge badge-published';
+  // update review badge
+  const revBadge = document.querySelector('#nav-a-review .nav-badge');
+  if(revBadge) { const n=APP.articles.filter(a=>a.status==='review').length; revBadge.textContent=n; }
+}
+
+function rejectArticle(id) {
+  const a = APP.articles.find(x=>x.id===id);
+  if(a) { a.status='rejected'; toast('Article rejected. Writer has been notified.'); }
+  const card = document.getElementById('review-card-'+id);
+  if(card) card.remove();
+}
+
+function deleteArticle(id) {
+  APP.articles = APP.articles.filter(a=>a.id!==id);
+  toast('🗑 Article deleted.');
+  navigateTo(APP.currentPage);
+}
+
+function editArticle(id) {
+  const a = APP.articles.find(x=>x.id===id);
+  if(a) {
+    APP.writerDraft = {title:a.title,category:a.cat,excerpt:a.excerpt,body:`<p>${a.excerpt}</p><p>Continue editing this article…</p>`};
+    navigateTo('w-editor');
+    toast('Editing: ' + a.title);
+  }
+}
+
+function removeComment(id) {
+  APP.comments = APP.comments.filter(c=>c.id!==id);
+  const el = document.getElementById('admin-comment-'+id);
+  if(el) el.remove();
+  toast('Comment removed.');
+}
+
+function approveUser(name) {
+  const u = APP.users.find(x=>x.name===name);
+  if(u) { u.status='active'; toast('✅ ' + name + ' approved!'); navigateTo(APP.currentPage); }
+}
+function suspendUser(name) {
+  const u = APP.users.find(x=>x.name===name);
+  if(u) { u.status='suspended'; toast('User suspended.'); navigateTo(APP.currentPage); }
+}
+function reactivateUser(name) {
+  const u = APP.users.find(x=>x.name===name);
+  if(u) { u.status='active'; toast('User reactivated.'); navigateTo(APP.currentPage); }
+}
+
+function submitComment() {
+  const input = document.getElementById('commentInput');
+  const text = input?.value.trim();
+  if(!text) { toast('Please write something first.'); return; }
+  APP.comments.push({
+    id: APP.comments.length+1,
+    articleId: 1,
+    author: APP.user.name,
+    initials: APP.user.initials,
+    text: text,
+    date: 'Just now',
+    likes: 0
+  });
+  input.value = '';
+  closeModal('commentModal');
+  toast('💬 Comment posted!');
+}
+
+function showNotifs() {
+  const unread = APP.notifications.filter(n=>n.unread).length;
+  const list = APP.notifications.map(n=>`
+    <div style="display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border-soft);${n.unread?'':'opacity:.6'}">
+      ${n.unread?'<div class="notif-dot" style="margin-top:5px"></div>':'<div style="width:8px"></div>'}
+      <div>
+        <div style="font-size:13px;font-weight:${n.unread?'600':'400'}">${n.text}</div>
+        <div style="font-size:11px;color:var(--ink-faint);margin-top:2px">${n.time}</div>
+      </div>
+    </div>`).join('');
+  document.getElementById('article-modal-content').innerHTML = `
+    <div style="font-family:var(--ff-display);font-size:22px;font-weight:700;margin-bottom:4px">Notifications</div>
+    <div style="font-size:13px;color:var(--ink-muted);margin-bottom:20px">${unread} unread</div>
+    ${list}
+    <button class="btn btn-outline" style="margin-top:16px;width:100%" onclick="APP.notifications.forEach(n=>n.unread=false);toast('All marked as read.')">Mark all as read</button>`;
+  openModal('articleModal');
+}
+
+// ═══════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id)?.classList.add('show');
+}
+function closeModal(id) {
+  document.getElementById(id)?.classList.remove('show');
+}
+document.addEventListener('click', e => {
+  if(e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('show');
+  }
+});
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+function toggleDark() {
+  APP.dark = !APP.dark;
+  document.body.classList.toggle('dark', APP.dark);
+  document.getElementById('darkToggle').classList.toggle('on', APP.dark);
+  localStorage.setItem('meridian-dark', APP.dark);
+  toast(APP.dark ? '🌙 Dark mode on' : '☀️ Light mode on');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function showNotifs() {
+  const unread = APP.notifications.filter(n=>n.unread).length;
+  const list = APP.notifications.map(n=>`
+    <div style="display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border-soft)">
+      ${n.unread?'<div class="notif-dot" style="margin-top:5px;flex-shrink:0"></div>':'<div style="width:8px;flex-shrink:0"></div>'}
+      <div><div style="font-size:13px;font-weight:${n.unread?'600':'400'}">${n.text}</div><div style="font-size:11px;color:var(--ink-faint);margin-top:2px">${n.time}</div></div>
+    </div>`).join('');
+  document.getElementById('article-modal-content').innerHTML = `
+    <div style="font-family:var(--ff-display);font-size:22px;font-weight:700;margin-bottom:4px">Notifications</div>
+    <div style="font-size:13px;color:var(--ink-muted);margin-bottom:20px">${unread} unread</div>
+    ${list}
+    <button class="btn btn-outline" style="margin-top:16px;width:100%" onclick="APP.notifications.forEach(n=>n.unread=false);toast('All marked as read.')">Mark all as read</button>`;
+  openModal('articleModal');
+}
+
+// Editor placeholder
+document.addEventListener('focusin', e => {
+  if(e.target.id==='article-editor' && !e.target.textContent.trim()) {
+    e.target.innerHTML = '';
+  }
+});
+document.addEventListener('input', e => {
+  if(e.target.id==='article-editor') updateWordCount();
+});
+
+// Init dark from storage
+if(localStorage.getItem('meridian-dark')==='true') {
+  document.body.classList.add('dark');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account — Meridian</title>
+<style>
+/* ═══════════════════════════════════════════
+   MERIDIAN — Auth Stylesheet
+   ═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream: #faf8f3;
+  --parchment: #f2ede2;
+  --warm-white: #fffef9;
+  --ink: #1a1208;
+  --ink-soft: #3d3420;
+  --ink-muted: #7a6e5a;
+  --ink-faint: #b8ad98;
+  --gold: #c8933a;
+  --gold-light: #e8c87a;
+  --gold-pale: #f5e9cc;
+  --rust: #a84a2a;
+  --forest: #2d5016;
+  --slate: #3a4a5c;
+  --border: rgba(26,18,8,0.12);
+  --border-soft: rgba(26,18,8,0.07);
+  --ff-display: 'Playfair Display', Georgia, serif;
+  --ff-body: 'Lora', Georgia, serif;
+  --ff-ui: 'DM Sans', system-ui, sans-serif;
+  --transition: 0.25s ease;
+  --radius: 4px;
+  --radius-lg: 8px;
+  --shadow-md: 0 8px 32px rgba(26,18,8,0.1);
+  --shadow-lg: 0 16px 56px rgba(26,18,8,0.14);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--ff-body);
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.75;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.auth-container {
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  max-width: 480px;
+  width: 100%;
+  padding: 48px;
+  animation: slideUp 0.6s ease;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.auth-logo {
+  font-family: var(--ff-display);
+  font-size: 32px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 8px;
+  letter-spacing: -.02em;
+}
+
+.auth-logo span { color: var(--gold); }
+
+.auth-subtitle {
+  font-family: var(--ff-ui);
+  font-size: 14px;
+  color: var(--ink-muted);
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 8px;
+  background: var(--parchment);
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  margin-bottom: 28px;
+}
+
+.auth-tab {
+  flex: 1;
+  font-family: var(--ff-ui);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px;
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  color: var(--ink-muted);
+}
+
+.auth-tab.active {
+  background: var(--warm-white);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(26,18,8,0.08);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-family: var(--ff-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  letter-spacing: .02em;
+}
+
+.form-input {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px 16px;
+  font-family: var(--ff-ui);
+  font-size: 15px;
+  color: var(--ink);
+  outline: none;
+  transition: all var(--transition);
+  background: var(--cream);
+}
+
+.form-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(200,147,58,0.1);
+}
+
+.form-input::placeholder {
+  color: var(--ink-faint);
+}
+
+.input-icon-wrap {
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  font-size: 18px;
+}
+
+.form-input.with-icon {
+  padding-left: 44px;
+}
+
+.btn-primary {
+  background: var(--gold);
+  color: white;
+  font-family: var(--ff-ui);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition);
+  margin-top: 8px;
+}
+
+.btn-primary:hover {
+  background: var(--rust);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(200,147,58,0.3);
+}
+
+.btn-primary:disabled {
+  background: var(--ink-faint);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0;
+  font-family: var(--ff-ui);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 24px;
+  font-family: var(--ff-ui);
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.auth-footer a {
+  color: var(--gold);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.auth-footer a:hover {
+  color: var(--rust);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.error-message {
+  font-family: var(--ff-ui);
+  font-size: 13px;
+  color: var(--rust);
+  margin-top: -8px;
+}
+
+.success-message {
+  font-family: var(--ff-ui);
+  font-size: 13px;
+  color: var(--forest);
+  padding: 12px;
+  background: #d0e8c5;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+}
+
+.checkbox-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.checkbox-group input[type="checkbox"] {
+  margin-top: 4px;
+  cursor: pointer;
+}
+
+.checkbox-label {
+  font-family: var(--ff-ui);
+  font-size: 13px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.checkbox-label a {
+  color: var(--gold);
+  text-decoration: none;
+}
+
+@media (max-width: 540px) {
+  .auth-container {
+    padding: 32px 24px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="auth-container">
+  <div class="auth-logo">Meridian<span>.</span></div>
+  <p class="auth-subtitle">Create your account to get started</p>
+
+  <!-- Tabs for Email/Phone selection -->
+  <div class="auth-tabs">
+    <div class="auth-tab active" data-tab="email" onclick="switchTab('email')">
+      📧 Email
+    </div>
+    <div class="auth-tab" data-tab="phone" onclick="switchTab('phone')">
+      📱 Phone
+    </div>
+  </div>
+
+  <!-- Email Sign Up Form -->
+  <form class="auth-form" id="emailForm">
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input 
+        type="text" 
+        class="form-input" 
+        placeholder="Enter your full name"
+        id="emailName"
+        required
+      />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <div class="input-icon-wrap">
+        <span class="input-icon">📧</span>
+        <input 
+          type="email" 
+          class="form-input with-icon" 
+          placeholder="your.email@example.com"
+          id="emailInput"
+          required
+        />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input 
+        type="password" 
+        class="form-input" 
+        placeholder="Create a strong password"
+        id="emailPassword"
+        minlength="6"
+        required
+      />
+    </div>
+
+    <div class="checkbox-group">
+      <input type="checkbox" id="emailTerms" required />
+      <label class="checkbox-label" for="emailTerms">
+        I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+      </label>
+    </div>
+
+    <button type="submit" class="btn-primary">
+      Create Account
+    </button>
+  </form>
+
+  <!-- Phone Sign Up Form (Hidden by default) -->
+  <form class="auth-form hidden" id="phoneForm">
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input 
+        type="text" 
+        class="form-input" 
+        placeholder="Enter your full name"
+        id="phoneName"
+        required
+      />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Phone Number</label>
+      <div class="input-icon-wrap">
+        <span class="input-icon">📱</span>
+        <input 
+          type="tel" 
+          class="form-input with-icon" 
+          placeholder="+92 300 1234567"
+          id="phoneInput"
+          required
+        />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input 
+        type="password" 
+        class="form-input" 
+        placeholder="Create a strong password"
+        id="phonePassword"
+        minlength="6"
+        required
+      />
+    </div>
+
+    <div class="checkbox-group">
+      <input type="checkbox" id="phoneTerms" required />
+      <label class="checkbox-label" for="phoneTerms">
+        I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+      </label>
+    </div>
+
+    <button type="submit" class="btn-primary">
+      Create Account
+    </button>
+  </form>
+
+  <div class="auth-footer">
+    Already have an account? <a href="login.html">Sign In</a>
+  </div>
+</div>
+
+<script>
+// Tab switching
+function switchTab(tab) {
+  // Update tab styling
+  document.querySelectorAll('.auth-tab').forEach(t => {
+    t.classList.remove('active');
+  });
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+
+  // Show/hide forms
+  if (tab === 'email') {
+    document.getElementById('emailForm').classList.remove('hidden');
+    document.getElementById('phoneForm').classList.add('hidden');
+  } else {
+    document.getElementById('emailForm').classList.add('hidden');
+    document.getElementById('phoneForm').classList.remove('hidden');
+  }
+}
+
+// Email Form Submission
+document.getElementById('emailForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  
+  const name = document.getElementById('emailName').value;
+  const email = document.getElementById('emailInput').value;
+  const password = document.getElementById('emailPassword').value;
+
+  // Show loading state
+  const submitBtn = this.querySelector('.btn-primary');
+  submitBtn.textContent = 'Sending verification code...';
+  submitBtn.disabled = true;
+
+  // Simulate API call to send verification code to email
+  try {
+    // TODO: Replace with actual API call
+    await sendEmailVerification(email, name, password);
+    
+    // Store data in sessionStorage for verification page
+    sessionStorage.setItem('signupType', 'email');
+    sessionStorage.setItem('signupData', JSON.stringify({
+      name: name,
+      email: email,
+      password: password
+    }));
+
+    // Redirect to verification page
+    window.location.href = 'verify.html';
+  } catch (error) {
+    alert('Error: ' + error.message);
+    submitBtn.textContent = 'Create Account';
+    submitBtn.disabled = false;
+  }
+});
+
+// Phone Form Submission
+document.getElementById('phoneForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  
+  const name = document.getElementById('phoneName').value;
+  const phone = document.getElementById('phoneInput').value;
+  const password = document.getElementById('phonePassword').value;
+
+  // Show loading state
+  const submitBtn = this.querySelector('.btn-primary');
+  submitBtn.textContent = 'Sending verification code...';
+  submitBtn.disabled = true;
+
+  // Simulate API call to send verification code to phone
+  try {
+    // TODO: Replace with actual API call
+    await sendPhoneVerification(phone, name, password);
+    
+    // Store data in sessionStorage for verification page
+    sessionStorage.setItem('signupType', 'phone');
+    sessionStorage.setItem('signupData', JSON.stringify({
+      name: name,
+      phone: phone,
+      password: password
+    }));
+
+    // Redirect to verification page
+    window.location.href = 'verify.html';
+  } catch (error) {
+    alert('Error: ' + error.message);
+    submitBtn.textContent = 'Create Account';
+    submitBtn.disabled = false;
+  }
+});
+
+// Simulated API functions (Replace with actual backend calls)
+async function sendEmailVerification(email, name, password) {
+  // Simulate network delay
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  
+  // TODO: Replace with actual API endpoint
+  console.log('Sending verification code to email:', email);
+  console.log('User data:', { name, email, password });
+  
+  // In real implementation, your backend would:
+  // 1. Generate a 6-digit code
+  // 2. Store it temporarily (with expiration)
+  // 3. Send it via email service (SendGrid, AWS SES, etc.)
+  
+  return { success: true, message: 'Verification code sent to email' };
+}
+
+async function sendPhoneVerification(phone, name, password) {
+  // Simulate network delay
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  
+  // TODO: Replace with actual API endpoint
+  console.log('Sending verification code to phone:', phone);
+  console.log('User data:', { name, phone, password });
+  
+  // In real implementation, your backend would:
+  // 1. Generate a 6-digit code
+  // 2. Store it temporarily (with expiration)
+  // 3. Send it via SMS service (Twilio, AWS SNS, etc.)
+  
+  return { success: true, message: 'Verification code sent to phone' };
+}
+</script>
+
+</body>
+</html>

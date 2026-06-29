@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify Code — Meridian</title>
+<style>
+/* ═══════════════════════════════════════════
+   MERIDIAN — Verification Stylesheet
+   ═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream: #faf8f3;
+  --parchment: #f2ede2;
+  --warm-white: #fffef9;
+  --ink: #1a1208;
+  --ink-soft: #3d3420;
+  --ink-muted: #7a6e5a;
+  --ink-faint: #b8ad98;
+  --gold: #c8933a;
+  --gold-light: #e8c87a;
+  --gold-pale: #f5e9cc;
+  --rust: #a84a2a;
+  --forest: #2d5016;
+  --slate: #3a4a5c;
+  --border: rgba(26,18,8,0.12);
+  --border-soft: rgba(26,18,8,0.07);
+  --ff-display: 'Playfair Display', Georgia, serif;
+  --ff-body: 'Lora', Georgia, serif;
+  --ff-ui: 'DM Sans', system-ui, sans-serif;
+  --transition: 0.25s ease;
+  --radius: 4px;
+  --radius-lg: 8px;
+  --shadow-md: 0 8px 32px rgba(26,18,8,0.1);
+  --shadow-lg: 0 16px 56px rgba(26,18,8,0.14);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--ff-body);
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.75;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.verify-container {
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  max-width: 480px;
+  width: 100%;
+  padding: 48px;
+  animation: slideUp 0.6s ease;
+  text-align: center;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.verify-icon {
+  width: 80px;
+  height: 80px;
+  background: var(--gold-pale);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  margin: 0 auto 24px;
+}
+
+.verify-title {
+  font-family: var(--ff-display);
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: -.02em;
+}
+
+.verify-subtitle {
+  font-family: var(--ff-ui);
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+
+.verify-subtitle strong {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.code-inputs {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.code-input {
+  width: 56px;
+  height: 64px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  font-family: var(--ff-ui);
+  font-size: 24px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink);
+  outline: none;
+  transition: all var(--transition);
+  background: var(--cream);
+}
+
+.code-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(200,147,58,0.15);
+  transform: scale(1.05);
+}
+
+.code-input.filled {
+  border-color: var(--gold);
+  background: var(--gold-pale);
+}
+
+.code-input.error {
+  border-color: var(--rust);
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.error-message {
+  font-family: var(--ff-ui);
+  font-size: 13px;
+  color: var(--rust);
+  margin-bottom: 16px;
+  padding: 10px;
+  background: rgba(168,74,42,0.08);
+  border-radius: var(--radius);
+}
+
+.btn-verify {
+  background: var(--gold);
+  color: white;
+  font-family: var(--ff-ui);
+  font-size: 15px;
+  font-weight: 600;
+  padding: 14px;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition);
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.btn-verify:hover {
+  background: var(--rust);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(200,147,58,0.3);
+}
+
+.btn-verify:disabled {
+  background: var(--ink-faint);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.resend-section {
+  font-family: var(--ff-ui);
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.resend-text {
+  margin-bottom: 12px;
+}
+
+.timer {
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.btn-resend {
+  background: none;
+  color: var(--gold);
+  font-family: var(--ff-ui);
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  transition: color var(--transition);
+}
+
+.btn-resend:hover {
+  color: var(--rust);
+}
+
+.btn-resend:disabled {
+  color: var(--ink-faint);
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ff-ui);
+  font-size: 14px;
+  color: var(--ink-muted);
+  text-decoration: none;
+  margin-top: 20px;
+  transition: color var(--transition);
+}
+
+.back-link:hover {
+  color: var(--gold);
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 540px) {
+  .verify-container {
+    padding: 32px 24px;
+  }
+
+  .code-input {
+    width: 48px;
+    height: 56px;
+    font-size: 20px;
+  }
+
+  .code-inputs {
+    gap: 8px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="verify-container">
+  <div class="verify-icon">🔐</div>
+  
+  <h1 class="verify-title">Verify Your Account</h1>
+  <p class="verify-subtitle">
+    We've sent a 6-digit verification code to<br>
+    <strong id="contactInfo">your email/phone</strong>
+  </p>
+
+  <div id="errorMsg" class="error-message hidden"></div>
+
+  <div class="code-inputs">
+    <input type="text" class="code-input" maxlength="1" id="code1" />
+    <input type="text" class="code-input" maxlength="1" id="code2" />
+    <input type="text" class="code-input" maxlength="1" id="code3" />
+    <input type="text" class="code-input" maxlength="1" id="code4" />
+    <input type="text" class="code-input" maxlength="1" id="code5" />
+    <input type="text" class="code-input" maxlength="1" id="code6" />
+  </div>
+
+  <button class="btn-verify" id="verifyBtn" onclick="verifyCode()">
+    Verify & Create Account
+  </button>
+
+  <div class="resend-section">
+    <p class="resend-text">
+      Didn't receive the code? 
+      <span class="timer" id="timer">Resend in <span id="countdown">60</span>s</span>
+    </p>
+    <button class="btn-resend hidden" id="resendBtn" onclick="resendCode()">
+      Resend Code
+    </button>
+  </div>
+
+  <a href="signup.html" class="back-link">
+    ← Back to Sign Up
+  </a>
+</div>
+
+<script>
+// Get signup data from sessionStorage
+const signupType = sessionStorage.getItem('signupType');
+const signupData = JSON.parse(sessionStorage.getItem('signupData') || '{}');
+
+// Check if data exists
+if (!signupType || !signupData) {
+  window.location.href = 'signup.html';
+}
+
+// Display contact info
+const contactInfo = signupType === 'email' ? signupData.email : signupData.phone;
+document.getElementById('contactInfo').textContent = contactInfo;
+
+// Code input handling
+const codeInputs = document.querySelectorAll('.code-input');
+
+codeInputs.forEach((input, index) => {
+  // Auto-focus next input
+  input.addEventListener('input', function(e) {
+    const value = this.value;
+    
+    // Only allow numbers
+    if (!/^\d*$/.test(value)) {
+      this.value = '';
+      return;
+    }
+
+    // Add filled class
+    if (value) {
+      this.classList.add('filled');
+      // Move to next input
+      if (index < codeInputs.length - 1) {
+        codeInputs[index + 1].focus();
+      }
+    } else {
+      this.classList.remove('filled');
+    }
+
+    // Remove error state when typing
+    this.classList.remove('error');
+    document.getElementById('errorMsg').classList.add('hidden');
+
+    // Auto-verify when all inputs are filled
+    const allFilled = Array.from(codeInputs).every(input => input.value.length === 1);
+    if (allFilled) {
+      setTimeout(() => verifyCode(), 300);
+    }
+  });
+
+  // Handle backspace
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Backspace' && !this.value && index > 0) {
+      codeInputs[index - 1].focus();
+      codeInputs[index - 1].value = '';
+      codeInputs[index - 1].classList.remove('filled');
+    }
+  });
+
+  // Handle paste
+  input.addEventListener('paste', function(e) {
+    e.preventDefault();
+    const pasteData = e.clipboardData.getData('text').slice(0, 6);
+    
+    if (!/^\d+$/.test(pasteData)) return;
+
+    pasteData.split('').forEach((char, i) => {
+      if (codeInputs[i]) {
+        codeInputs[i].value = char;
+        codeInputs[i].classList.add('filled');
+      }
+    });
+
+    const lastIndex = Math.min(pasteData.length - 1, 5);
+    codeInputs[lastIndex].focus();
+
+    // Auto-verify if all 6 digits pasted
+    if (pasteData.length === 6) {
+      setTimeout(() => verifyCode(), 300);
+    }
+  });
+});
+
+// Focus first input on load
+codeInputs[0].focus();
+
+// Timer for resend
+let countdown = 60;
+const timerElement = document.getElementById('timer');
+const countdownElement = document.getElementById('countdown');
+const resendBtn = document.getElementById('resendBtn');
+
+const timerInterval = setInterval(() => {
+  countdown--;
+  countdownElement.textContent = countdown;
+
+  if (countdown <= 0) {
+    clearInterval(timerInterval);
+    timerElement.classList.add('hidden');
+    resendBtn.classList.remove('hidden');
+  }
+}, 1000);
+
+// Verify code function
+async function verifyCode() {
+  const code = Array.from(codeInputs).map(input => input.value).join('');
+  
+  if (code.length !== 6) {
+    showError('Please enter all 6 digits');
+    return;
+  }
+
+  const verifyBtn = document.getElementById('verifyBtn');
+  verifyBtn.textContent = 'Verifying...';
+  verifyBtn.disabled = true;
+
+  try {
+    // TODO: Replace with actual API call
+    const result = await verifyCodeAPI(code, signupType, signupData);
+
+    if (result.success) {
+      // Success! Clear session data
+      sessionStorage.removeItem('signupType');
+      sessionStorage.removeItem('signupData');
+
+      // Show success message
+      verifyBtn.textContent = '✓ Verified!';
+      verifyBtn.style.background = 'var(--forest)';
+
+      // Redirect to login or dashboard
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1500);
+    } else {
+      throw new Error(result.message || 'Invalid verification code');
+    }
+  } catch (error) {
+    showError(error.message);
+    verifyBtn.textContent = 'Verify & Create Account';
+    verifyBtn.disabled = false;
+
+    // Add error animation to inputs
+    codeInputs.forEach(input => {
+      input.classList.add('error');
+      setTimeout(() => input.classList.remove('error'), 300);
+    });
+  }
+}
+
+// Resend code function
+async function resendCode() {
+  const resendBtn = document.getElementById('resendBtn');
+  resendBtn.disabled = true;
+  resendBtn.textContent = 'Sending...';
+
+  try {
+    // TODO: Replace with actual API call
+    if (signupType === 'email') {
+      await sendEmailVerification(signupData.email, signupData.name, signupData.password);
+    } else {
+      await sendPhoneVerification(signupData.phone, signupData.name, signupData.password);
+    }
+
+    // Reset timer
+    countdown = 60;
+    resendBtn.classList.add('hidden');
+    timerElement.classList.remove('hidden');
+    resendBtn.textContent = 'Resend Code';
+    resendBtn.disabled = false;
+
+    const newTimerInterval = setInterval(() => {
+      countdown--;
+      countdownElement.textContent = countdown;
+
+      if (countdown <= 0) {
+        clearInterval(newTimerInterval);
+        timerElement.classList.add('hidden');
+        resendBtn.classList.remove('hidden');
+      }
+    }, 1000);
+
+    // Clear inputs
+    codeInputs.forEach(input => {
+      input.value = '';
+      input.classList.remove('filled', 'error');
+    });
+    codeInputs[0].focus();
+
+    showError('New code sent successfully!');
+    setTimeout(() => {
+      document.getElementById('errorMsg').classList.add('hidden');
+    }, 3000);
+
+  } catch (error) {
+    showError('Failed to resend code. Please try again.');
+    resendBtn.textContent = 'Resend Code';
+    resendBtn.disabled = false;
+  }
+}
+
+// Show error message
+function showError(message) {
+  const errorMsg = document.getElementById('errorMsg');
+  errorMsg.textContent = message;
+  errorMsg.classList.remove('hidden');
+}
+
+// Simulated API functions (Replace with actual backend calls)
+async function verifyCodeAPI(code, type, userData) {
+  // Simulate network delay
+  await new Promise(resolve => setTimeout(resolve, 1500));
+
+  // TODO: Replace with actual verification logic
+  console.log('Verifying code:', code);
+  console.log('Type:', type);
+  console.log('User data:', userData);
+
+  // For demo purposes, accept "123456" as valid code
+  // In production, verify against the code stored in your database
+  if (code === '123456') {
+    // Create the user account
+    console.log('Account created successfully!');
+    return { 
+      success: true, 
+      message: 'Account verified and created',
+      userId: 'user_' + Date.now()
+    };
+  } else {
+    return { 
+      success: false, 
+      message: 'Invalid verification code. Please try again.'
+    };
+  }
+}
+
+async function sendEmailVerification(email, name, password) {
+  await new Promise(resolve => setTimeout(resolve, 1000));
+  console.log('Resending code to email:', email);
+  return { success: true };
+}
+
+async function sendPhoneVerification(phone, name, password) {
+  await new Promise(resolve => setTimeout(resolve, 1000));
+  console.log('Resending code to phone:', phone);
+  return { success: true };
+}
+</script>
+
+</body>
+</html>
